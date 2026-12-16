@@ -147,6 +147,7 @@ const ROUNDS = [
     },
     {
         at: 65, horizon: 1, answer: 'DESCE',
+        zoom: true,   // ecrã de sala: zoom lento ao mês da queda (só o desenho; ver zoomCamara())
         news: 'Nova ameaça sanitária global. Países fecham fronteiras.',
         context: 'Um novo vírus espalha-se rapidamente. Vários países fecham fronteiras e lojas, fábricas param e ninguém sabe quanto tempo isto vai durar.',
         usual: 'Choques súbitos costumam provocar uma queda rápida logo a seguir à notícia.',
@@ -630,6 +631,7 @@ module.exports = function setupGame10k(io, opts = {}) {
             msMes: game.msMes || FAST_MS,            // o ritmo atual do mercado (ms por mês), para o desenho dos dias
             target: game.target,                     // até que mês corre o mercado neste troço (o ecrã acaba o desenho a tempo)
             enquadrar: enquadramento(),               // o troço que o ecrã de sala enquadra (ver enquadramento())
+            zoom: zoomCamara(),                       // o troço com zoom lento no ecrã de sala (pandemia), ou null
             sound,
             month: game.month,
             year: d.year,
@@ -686,6 +688,15 @@ module.exports = function setupGame10k(io, opts = {}) {
         }
         if (r && ['DECIDE', 'NEWS', 'VOTING', 'WINDOW', 'REVEAL'].includes(s)) return { de: r.at, ate: r.at + r.horizon };
         return null;
+    }
+
+    // Rondas muito curtas (a pandemia: 1 mês) mexem pouco no ecrã à escala normal. Nelas o ecrã de sala aproxima a câmara
+    // devagar enquanto o mercado corre, fica assim na resposta e na história (o cartão tapa o gráfico) e volta à escala
+    // normal, também devagar, quando o mercado volta a correr. Só o desenho: o jogo e os dados não mudam.
+    function zoomCamara() {
+        const r = ROUNDS[game.round];
+        if (!r || !r.zoom || !['WINDOW', 'REVEAL', 'HISTORY'].includes(game.status)) return null;
+        return { de: r.at, ate: r.at + r.horizon };
     }
 
     function questionText(r) {

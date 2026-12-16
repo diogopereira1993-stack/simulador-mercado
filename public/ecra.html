@@ -480,8 +480,20 @@
                 if (xMax > MONTHS) { xMax = MONTHS; xMin = MONTHS - vao; }
                 xMin = Math.max(0, xMin);
             }
+            const z = state.zoom;
+            if (z) {                                                        // pandemia: aproxima devagar (≈2× no tempo, ver ZOOM_*)
+                return { chave: 'zoom-' + z.de + '-' + z.ate, zoom: true, xMin: Math.max(0, z.ate - ZOOM_PONTA * ZOOM_VAO), xMax: z.ate + (1 - ZOOM_PONTA) * ZOOM_VAO };
+            }
             return { chave: e.de + '-' + e.ate, xMin, xMax };
         }
+        // ── ZOOM LENTO (pandemia) ──
+        // Um mês de mercado à escala normal quase não se vê mexer. No troço marcado pelo servidor (state.zoom), a câmara
+        // mostra só ~8 meses (em vez de ~16) e o eixo dos euros deixa de começar nos 0 € (fica entre ~60 % do mínimo e o
+        // máximo à vista): a queda fica ~2× mais larga e mais funda no ecrã, sem exagero. Entra e sai devagar (ZOOM_TAU),
+        // e a escala normal (vista.yMax, que só alarga) não é tocada: no fim volta exatamente ao que estava.
+        const ZOOM_VAO = 8, ZOOM_PONTA = 0.75, ZOOM_TAU = 1300, ZOOM_DURA = 6000;
+        let zoomAtivo = false, zoomDesde = -1e9;
+        const yZoom = { yMin: 0, yMax: 0 };
         function calcularVista(ponta, lo, hi, foco) {
             if (!isFinite(lo)) return;
             if (completo) { Object.assign(vista, { xMin: 0, xMax: MONTHS, yMin: 0, yMax: Math.ceil(Math.max(hi * 1.05, 11000) / 1000) * 1000 }); return; }
@@ -495,6 +507,14 @@
             vista.yMin = 0;
             vista.yMax = Math.max(vista.yMax, hi * 1.2);
             if (hi >= 8500) vista.yMax = Math.max(vista.yMax, 11000);     // perto dos 10K, a linha do objetivo entra no ecrã (devagar)
+            const z = !!(foco && foco.zoom);
+            if (z !== zoomAtivo) {
+                zoomAtivo = z; zoomDesde = performance.now();
+                // o enquadramento do zoom fica FIXO desde o início (um alvo que mexe a cada fotograma dava solavancos)
+                if (z) { yZoom.yMin = Math.floor(lo * 0.6 / 500) * 500; yZoom.yMax = Math.max(yZoom.yMin + 1000, Math.ceil(hi * 1.08 / 500) * 500); }
+            }
+            // se a linha sair do enquadramento, alarga sem degraus (o deslize lento trata do resto)
+            if (z) { yZoom.yMin = Math.min(yZoom.yMin, lo - 0.1 * (yZoom.yMax - yZoom.yMin)); yZoom.yMax = Math.max(yZoom.yMax, hi + 0.05 * (yZoom.yMax - yZoom.yMin)); }
         }
         // ── RELÓGIO DO DESENHO ──
         // A ponta da linha (cabeca, em meses) anda sozinha a cada fotograma (requestAnimationFrame), ao ritmo do mercado
@@ -552,10 +572,12 @@
             // Deslize por tempo (igual a 30, 60 ou 120 Hz): o eixo X segue de perto a ponta (~80 ms) e, logo a seguir a
             // uma mudança de enquadramento (foco na pergunta, fim do jogo), move-se como uma câmara (~300 ms); o Y com calma
             const camara = completo || agora - modoDesde < 2000;
-            const TAU = { xMin: 300, xMax: camara ? 300 : 80, yMin: 400, yMax: 400 };
+            const lento = !completo && agora - zoomDesde < ZOOM_DURA;      // a entrar ou a sair do zoom da pandemia: tudo devagar
+            const TAU = lento ? { xMin: ZOOM_TAU, xMax: ZOOM_TAU, yMin: ZOOM_TAU, yMax: ZOOM_TAU } : { xMin: 300, xMax: camara ? 300 : 80, yMin: 400, yMax: 400 };
+            const alvo = zoomAtivo && !completo ? { ...vista, ...yZoom } : vista;
             for (const c of ['xMin', 'xMax', 'yMin', 'yMax']) {
-                const d = vista[c] - atual[c];
-                if (!imediato && Math.abs(d) > (c[0] === 'x' ? 0.005 : 0.5)) { atual[c] += d * (1 - Math.exp(-dt / TAU[c])); falta = true; } else atual[c] = vista[c];
+                const d = alvo[c] - atual[c];
+                if (!imediato && Math.abs(d) > (c[0] === 'x' ? 0.005 : 0.5)) { atual[c] += d * (1 - Math.exp(-dt / TAU[c])); falta = true; } else atual[c] = alvo[c];
             }
             chart.data.datasets[0].data = out.indice;
             chart.data.datasets[1].data = out.misto;
