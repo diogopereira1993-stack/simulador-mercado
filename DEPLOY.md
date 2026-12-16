@@ -10,7 +10,7 @@ Se o catálogo das Picks mudou em `tour-lisboa/dados/`, copia-o para dentro do p
 ./atualizar-catalogo.sh
 ```
 
-E a apresentação da sessão (slides), de `tour-lisboa/apresentacao/` para `apresentacao/`:
+E a apresentação da sessão (slides), de `MoneyFlix-F24-apresentacao/` para `apresentacao/` (só `index.html`, `assets/` e `img/`):
 
 ```bash
 ./atualizar-apresentacao.sh
@@ -110,7 +110,7 @@ Com o disco, um deploy demora uns segundos a mais (o Render para o antigo antes 
 - `https://<endereço>/` — telemóvel
 - `https://<endereço>/ecra.html` — ecrã de sala (o QR para entrar aparece sozinho)
 - `https://<endereço>/admin.html` — admin (pede `admin` + `ADMIN_PASSWORD`)
-- `https://<endereço>/apresentacao/` — os slides da sessão (pede o mesmo login). Os QR do jogo nos slides devem apontar para este mesmo endereço.
+- `https://<endereço>/apresentacao/` — os slides da sessão (pede o mesmo login). No slide «O jogo dos 10K» aparece o ecrã do jogo ao vivo e o clicker conduz o jogo (o canto de baixo diz o que o próximo clique faz; tecla K testa o clicker). O admin funciona em paralelo. Para desligar: `CLICKER_CONTROLA_JOGO = false` (ou `JOGO_NO_DECK = false`) no topo do script do `index.html` do deck, e voltar a correr `./atualizar-apresentacao.sh`.
 - No admin, o cartão «Fase 2» deve dizer `Catálogo: simulador-mercado-main2/dados/picks-catalogo.json` (ou só `dados/...`) e **não** «EXEMPLO».
 
 ## No dia
