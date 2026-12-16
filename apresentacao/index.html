@@ -552,7 +552,7 @@ body.pres #pv{ display:grid; grid-template-columns: 62vw 1fr; grid-template-rows
 </div></section>
 <section class="slide imgs" data-sec="Abertura"><aside class="nota">Boas-vindas. Apresentação da equipa e do formato: manhã de conteúdo, um jogo, coffee break e, no fim, cada um monta o seu portfólio na app da Freedom24.</aside><img class="full" src="img/s01.jpg" alt=""></section>
 <section class="slide imgs" data-sec="Abertura"><aside class="nota">Braço no ar para cada cartão. Pergunta extra antes de avançar: «E quem já tem conta na Freedom24?» — dá a deixa para o bloco seguinte.</aside><img class="full" src="img/s02.jpg" alt=""></section>
-<section class="slide capa secao" data-sec="Freedom24"><aside class="nota">Bloco Freedom24 (comunicação comercial). Ideia-chave: a conta abre-se agora porque a verificação pode demorar, e depois do intervalo vamos todos trabalhar dentro da app. A equipa circula pela sala a partir do slide do QR.</aside>
+<section class="slide capa secao" data-sec="Freedom24" data-sem-f24-topo><aside class="nota">Bloco Freedom24 (comunicação comercial). Ideia-chave: a conta abre-se agora porque a verificação pode demorar, e depois do intervalo vamos todos trabalhar dentro da app. A equipa circula pela sala a partir do slide do QR.</aside>
   <div class="grid" style="grid-template-columns:1fr 520px; gap:80px; align-items:center">
   <div>
   <div class="kicker">Antes de começarmos · <em>Freedom24</em></div>
@@ -863,7 +863,7 @@ slides.forEach((s, i) => {
   const PASSOS = ['Lista', 'Base', 'Setores', 'Plano'];
   const p = s.dataset.passo === undefined ? null : Number(s.dataset.passo);
   const etapas = p === null ? '' : `<div class="etapas">${PASSOS.map((n, j) => `<span class="${j + 1 < p ? 'feito' : (j + 1 === p ? 'on' : '')}"><b>${j + 1 < p ? '✓' : '0' + (j + 1)}</b>${n}</span>`).join('')}</div>`;
-  t.innerHTML = `<div class="esq"><img class="mf" src="${esc ? MFB : MF}" alt="MoneyFlix"></div>${etapas}<img class="f24" src="${esc ? F24B : F24}" alt="Freedom24">`;
+  t.innerHTML = `<div class="esq"><img class="mf" src="${esc ? MFB : MF}" alt="MoneyFlix"></div>${etapas}${s.hasAttribute('data-sem-f24-topo') ? '' : `<img class="f24" src="${esc ? F24B : F24}" alt="Freedom24">`}`;
   s.prepend(t);
 });
 const N = slides.length;
