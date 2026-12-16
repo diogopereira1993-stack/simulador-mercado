@@ -535,6 +535,14 @@ body.pres #pv{ display:grid; grid-template-columns: 62vw 1fr; grid-template-rows
 #teclas ol{ list-style:none; font-family:ui-monospace,Menlo,monospace; font-size:18px; } #teclas li{ padding:5px 0; border-top:1px solid rgba(255,255,255,.08); }
 #teclas li b{ color:#FBC605; }
 @media print{ #ecra-jogo,#jogo-dica,#teclas{ display:none !important; } }
+/* entrada dos slides: nos slides em HTML os blocos entram um a um; nos slides em imagem, fundido com o anterior */
+@keyframes mf-entra{ from{ opacity:0; transform:translateY(16px); } to{ opacity:1; transform:none; } }
+@keyframes mf-funde{ from{ opacity:0; } to{ opacity:1; } }
+.slide.anim .ent{ animation:mf-entra .34s cubic-bezier(.2,.7,.2,1) both; animation-delay:var(--atraso,0ms); }
+.slide.funde{ animation:mf-funde .28s ease both; z-index:2; }
+.slide.saindo{ display:flex; z-index:1; }
+@media (prefers-reduced-motion: reduce){ .slide.anim .ent, .slide.funde{ animation:none; } }
+@media print{ .slide .ent, .slide.funde{ animation:none !important; } }
 @media print{ .topo{ background:transparent !important; } .slide.imgs .topo{ background:#F5F5F7 !important; } .slide.imgs.escuro .topo{ background:#1C1C1E !important; } #notas,#ajuda,#pv{ display:none !important; } .fone{ box-shadow:none !important; } }
 </style></head>
 <body><div id="palco">
@@ -876,6 +884,7 @@ const nav = document.getElementById('nav');
 slides.forEach((_, i) => { const b = document.createElement('i'); b.onclick = (e) => { e.stopPropagation(); ir(i); }; nav.appendChild(b); });
 const notas = document.getElementById('notas');
 function ir(i, eco) {
+  const antes = atual;
   atual = Math.max(0, Math.min(N - 1, i));
   slides.forEach((s, j) => s.classList.toggle('ativo', j === atual));
   [...nav.children].forEach((b, j) => b.classList.toggle('on', j === atual));
@@ -884,6 +893,7 @@ function ir(i, eco) {
   if (PRES) desenhaPres();
   if (canal && !eco) canal.postMessage({ ir: atual });
   if (window.jogoAoMudar) jogoAoMudar();
+  if (window.animaEntrada) animaEntrada(antes);
 }
 if (canal) canal.onmessage = e => { if (typeof e.data.ir === 'number' && e.data.ir !== atual) ir(e.data.ir, true); };
 // Teclas do clicker (Logitech Spotlight: setas por omissão; PageDown/PageUp se configurado no Logi Options+) e do teclado
@@ -1046,6 +1056,31 @@ function jogoAoMudar() {
   mostraDica();
 }
 jogoAoMudar();
+
+// ===== Entrada dos slides =====
+// Slides em HTML: título e blocos (cartões, passos, linhas da tabela…) entram um a um, sem cliques extra (tudo em < 1 s).
+// Slides em imagem: fundido curto por cima do slide anterior. O slide do jogo e a vista de apresentador não animam.
+const ANIMACOES = true;   // false: sem animações
+const BLOCOS = '.kicker, h1, h2, .lead, .bv-kick, .bv-data, .bv-pe, .card, .passo, .notif, .camada, .rm, .pf, .etf, .fp, .tab .r, .tab .hd, .dica, .pil, .scr';
+let saida = null;
+function animaEntrada(antes) {
+  if (!ANIMACOES || PRES || antes === atual) return;
+  const s = slides[atual];
+  if (s.hasAttribute('data-jogo')) return;
+  if (s.classList.contains('imgs')) {
+    const ant = slides[antes];
+    clearTimeout(saida); slides.forEach(x => x.classList.remove('saindo', 'funde'));
+    if (ant && !ant.hasAttribute('data-jogo')) ant.classList.add('saindo');
+    void s.offsetWidth; s.classList.add('funde');
+    saida = setTimeout(() => slides.forEach(x => x.classList.remove('saindo', 'funde')), 320);
+    return;
+  }
+  const todos = [...s.querySelectorAll(BLOCOS)].filter(el => !el.closest('.topo, .rodape, aside'));
+  const blocos = todos.filter(el => !todos.some(o => o !== el && o.contains(el)));   // só os de fora (um cartão anima inteiro)
+  s.classList.remove('anim'); void s.offsetWidth;
+  blocos.forEach((el, k) => { el.classList.add('ent'); el.style.setProperty('--atraso', Math.min(k * 70, 700) + 'ms'); });
+  s.classList.add('anim');
+}
 
 // --- modo de teste do clicker (tecla K): mostra o que cada botão envia, sem fazer nada ---
 const caixaTeclas = document.getElementById('teclas');
