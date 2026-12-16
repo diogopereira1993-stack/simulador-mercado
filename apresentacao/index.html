@@ -506,7 +506,7 @@ p,.desc,.lead,.fp-t,.fp-c,.passo,.rodape,.kicker{ text-wrap:pretty; }
 #notas.on{ display:block; }
 #notas small{ color:#A1A1A6; display:block; margin-bottom:6px; font-size:15px; letter-spacing:.04em; text-transform:uppercase; }
 #ajuda{ position:fixed; right:16px; top:12px; z-index:60; font:500 13px Inter,-apple-system,sans-serif; color:#86868B; background:rgba(255,255,255,.85); padding:6px 10px; border-radius:8px; opacity:0; transition:opacity .3s; }
-body:hover #ajuda{ opacity:1; }
+#ajuda.on{ opacity:1; }   /* só aparece com a tecla H ou ? (nunca com o rato, para não sair na projeção) */
 aside.nota{ display:none !important; }
 /* vista de apresentador */
 body.pres{ overflow:auto; background:#111; color:#eee; font-family:Inter,-apple-system,sans-serif; }
@@ -845,7 +845,7 @@ body.pres #pv{ display:grid; grid-template-columns: 62vw 1fr; grid-template-rows
   <div class="rodape">Campanha «Welcome» da Freedom24: para residentes na UE (exceto Países Baixos) registados entre 01/08 e 31/12/2026, com depósito até 31/12/2026. Cada ação é sorteada de uma lista da Freedom24 (até 800 $ cada; as de valor mais alto têm menor probabilidade). Cada código usa-se uma vez. Levantar e voltar a depositar não conta. O valor das ações pode cair; impostos e custos de venda por conta do cliente. Termos completos em freedom24.com. Comunicação comercial. A MoneyFlix tem uma relação comercial com a Freedom24 e não presta aconselhamento financeiro. Investir envolve risco de perda de capital.</div></section>
 </div><div id="nav"></div>
 <div id="notas"></div>
-<div id="ajuda">→ avançar · ← recuar · F ecrã inteiro · N notas · P apresentador · K testar o clicker</div>
+<div id="ajuda">→ avançar · ← recuar · F ecrã inteiro · N notas · P apresentador · K testar o clicker · H esconder esta ajuda</div>
 <div id="teclas"></div>
 <div id="pv"><div id="pv-cur" class="pv-box"></div><div id="pv-side"><div id="pv-meta"><span>Slide <b id="pv-n"></b></span><span title="Clica para reiniciar">Tempo <b id="pv-t">0:00</b></span></div><div style="font-size:15px;color:#888;text-transform:uppercase;letter-spacing:.05em">A seguir</div><div id="pv-next" class="pv-box"></div><div id="pv-jogo"></div><div id="pv-notes"></div></div></div>
 <script>
@@ -896,6 +896,7 @@ function tecla(e) {
   if (e.key === 'Home') ir(0); if (e.key === 'End') ir(N - 1);
   if (e.key === 'f' || e.key === 'F') { if (!document.fullscreenElement) document.documentElement.requestFullscreen(); else document.exitFullscreen(); }
   if (e.key === 'n' || e.key === 'N') notas.classList.toggle('on');
+  if (e.key === 'h' || e.key === 'H' || e.key === '?') document.getElementById('ajuda').classList.toggle('on');
   if (e.key === 'p' || e.key === 'P') window.open(location.pathname + '?apresentador#' + (atual + 1), 'mf-apresentador', 'width=1400,height=850');
 }
 document.addEventListener('keydown', tecla);
