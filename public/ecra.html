@@ -328,8 +328,11 @@
             beforeDatasetsDraw(c) {
                 const { ctx, chartArea: a, scales: { x } } = c;
                 bands.forEach(b => {
-                    if (b.from >= x.max) return;
-                    const x0 = x.getPixelForValue(b.from), x1 = Math.min(a.right, x.getPixelForValue(b.to));
+                    // A faixa cresce com a linha: nunca mostra a parte da crise que ainda não foi desenhada
+                    const ate = Math.min(b.to, completo ? b.to : cabeca);
+                    if (b.from >= x.max || ate <= b.from) return;
+                    const x0 = Math.max(a.left, x.getPixelForValue(b.from)), x1 = Math.min(a.right, x.getPixelForValue(ate));
+                    if (x1 <= x0) return;
                     ctx.save();
                     ctx.fillStyle = css('--crise');
                     ctx.fillRect(x0, a.top, x1 - x0, a.bottom - a.top);
@@ -348,24 +351,29 @@
             type: 'line',
             data: {
                 datasets: [
-                    line('Índice', css('--c-indice')),
-                    line('Índice + ações escolhidas', css('--c-misto')),
-                    line('Ações escolhidas', css('--c-escolhidas')),
+                    // Sem curvatura: com todos os dias desenhados, a linha fica igual e o que já está desenhado nunca muda de forma
+                    line('Índice', css('--c-indice'), { tension: 0 }),
+                    line('Índice + ações escolhidas', css('--c-misto'), { tension: 0 }),
+                    line('Ações escolhidas', css('--c-escolhidas'), { tension: 0 }),
                     line('Do teu bolso', css('--c-pocket'), { borderWidth: 3, borderDash: [8, 6], tension: 0, stepped: true }),
                     line('Objetivo', css('--text'), { borderWidth: 2, borderDash: [3, 5], data: [{ x: 0, y: 10000 }, { x: MONTHS, y: 10000 }] })
                 ]
             },
             options: {
                 responsive: true, maintainAspectRatio: false, animation: false,
-                plugins: { legend: { display: false }, tooltip: { enabled: false } },
+                // Todos os dias vão para o gráfico; o Chart.js reduz ao que cabe em cada píxel (mín./máx.), por isso o
+                // pormenor nunca aparece nem desaparece aos saltos quando o eixo alarga
+                parsing: false, normalized: true,
+                plugins: { legend: { display: false }, tooltip: { enabled: false }, decimation: { enabled: true, algorithm: 'min-max' } },
                 scales: {
                     x: {
                         type: 'linear', min: 0, max: MONTHS,
                         grid: { color: ctx => ctx.tick.value % 12 === 0 ? '#E5E5EA' : 'transparent' },
                         // Até 2 anos e meio à vista, marcas de 6 em 6 meses; depois, de ano a ano (nunca «mês 57»)
                         afterBuildTicks: ax => {
-                            const passo = ax.max <= 1.01 ? 0.25 : ax.max <= 6.01 ? 1 : ax.max <= 12.01 ? 3 : ax.max <= 30 ? 6 : 12;
-                            ax.ticks = []; for (let v = 0; v <= ax.max + 0.01; v += passo) ax.ticks.push({ value: Math.round(v * 100) / 100 });
+                            const vao = ax.max - ax.min;
+                            const passo = vao <= 1.01 ? 0.25 : vao <= 6.01 ? 1 : vao <= 12.01 ? 3 : vao <= 30 ? 6 : 12;
+                            ax.ticks = []; for (let v = Math.ceil(ax.min / passo - 1e-6) * passo; v <= ax.max + 0.01; v += passo) ax.ticks.push({ value: Math.round(v * 100) / 100 });
                         },
                         ticks: { callback: v => v === 0 ? 'Início' : v % 12 === 0 ? (v === 12 ? '1 ano' : (v / 12) + ' anos') : v < 1 ? Math.round(v * 4) + (Math.round(v * 4) === 1 ? ' semana' : ' semanas') : v < 12 && Number.isInteger(v) ? v + (v === 1 ? ' mês' : ' meses') : '' }
                     },
@@ -379,14 +387,12 @@
         // O jogo avança mês a mês. Para se ver a oscilação de perto no início, cada mês é desenhado com ~21 «dias»
         // gerados por uma ponte browniana que começa e acaba EXATAMENTE nos valores mensais reais (nada no jogo muda).
         // A semente é fixa por jogo e por mês: o desenho é igual se o ecrã recarregar ou o servidor reiniciar.
-        // O eixo X acompanha a ponta da linha: 1 mês → 3 → 6 → 1 ano → … → 7 anos. No fim, os 7 anos inteiros.
+        // O eixo X acompanha a ponta da linha, de 1 mês até 7 anos, sem degraus (ver ZOOM CONTÍNUO). No fim, os 7 anos inteiros.
         const DIAS = 21, SIGMA_DIA = 0.009;               // ~0,9 % por dia no índice
-        const PARAGENS = [1, 3, 6, 12, 24, 36, 48, 60, 72, 84];
         const PERFIS = { indice: { beta: 1, propria: 0 }, misto: { beta: 0.7 + 0.3 * 1.3, propria: 0.3 }, escolhidas: { beta: 0.35 + 0.65 * 1.3, propria: 0.65 } };
-        let ultimoHist = [], completo = false, jogoId = '', estadoJogo = '', msMesAtual = 650;
-        const INICIO = { xMax: 1, yMin: 900, yMax: 1100 };
+        let ultimoHist = [], completo = false, jogoId = '', estadoJogo = '', msMesAtual = 650, alvoMes = 0;
+        const INICIO = { xMin: 0, xMax: 1, yMin: 0, yMax: 3000 };     // o eixo dos euros começa sempre nos 0 €; 3.000 € cobre o 1.º ano sem mexer na escala
         const vista = { ...INICIO }, atual = { ...INICIO };
-        let revelar = { t0: 0, dur: 650 };                 // o último mês desenha-se dia a dia ao longo do seu tempo
         function semente(str) {
             let h = 1779033703 ^ str.length;
             for (let i = 0; i < str.length; i++) { h = Math.imul(h ^ str.charCodeAt(i), 3432918353); h = h << 13 | h >>> 19; }
@@ -410,86 +416,182 @@
             cacheDias.set(k, res);
             return res;
         }
-        // Os pontos a desenhar até à fração já revelada do último mês
-        function construir(fracao) {
+        // Os pontos a desenhar até à ponta (em meses, fracionária): todos os dias dos meses já passados (guardados por mês)
+        // e, no mês da ponta, os dias até ela mais um ponto EXATAMENTE na ponta, sobre o segmento entre dois dias.
+        // Assim o que se vê é sempre um pedaço da curva final: nada treme nem muda de forma atrás da ponta.
+        const cachePontos = new Map();
+        function pontosDoMes(m, a, b) {
+            const k = jogoId + ':' + m;
+            if (cachePontos.has(k)) return cachePontos.get(k);
+            const d = diasDoMes(m, a, b), res = {};
+            for (const c of ['indice', 'misto', 'escolhidas']) res[c] = d[c].map((y, i) => ({ x: m + i / DIAS, y }));
+            cachePontos.set(k, res);
+            return res;
+        }
+        function construir(pontaPedida, xMinVis = 0) {
             const h = ultimoHist, n = h.length, out = { indice: [], misto: [], escolhidas: [], pocket: [] };
-            if (!n) return { out, ponta: 0 };
-            const passo = atual.xMax <= 24 ? 1 : atual.xMax <= 48 ? 3 : 7;     // menos pontos quando a janela é grande
-            for (let m = 0; m < n - 1; m++) {
-                const ultimo = m === n - 2;
-                const ate = ultimo ? Math.floor(fracao * DIAS) : DIAS;
-                const d = diasDoMes(h[m].month, h[m], h[m + 1]);
-                for (let i = 0; i <= ate; i++) {
-                    if (i % passo && i !== ate && i !== 0) continue;
-                    if (i === 0 && m > 0) continue;      // o dia 0 é o último do mês anterior
-                    for (const k of ['indice', 'misto', 'escolhidas']) out[k].push({ x: h[m].month + i / DIAS, y: d[k][i] });
+            if (!n) return { out, ponta: 0, lo: 0, hi: 0 };
+            const ponta = Math.max(h[0].month, Math.min(pontaPedida, h[n - 1].month));
+            let lo = Infinity, hi = -Infinity;
+            const junta = (c, pt) => { out[c].push(pt); if (pt.x >= xMinVis) { if (pt.y < lo) lo = pt.y; if (pt.y > hi) hi = pt.y; } };
+            for (const c of ['indice', 'misto', 'escolhidas']) junta(c, { x: h[0].month, y: h[0][c] });
+            for (let m = 0; m < n - 1 && h[m].month < ponta; m++) {
+                const pts = pontosDoMes(h[m].month, h[m], h[m + 1]);
+                const pos = Math.min(1, ponta - h[m].month) * DIAS;        // dias já desenhados deste mês (fracionário)
+                const ate = Math.min(DIAS, Math.floor(pos + 1e-9));
+                for (const c of ['indice', 'misto', 'escolhidas']) {
+                    const p = pts[c];
+                    for (let i = 1; i <= ate; i++) junta(c, p[i]);
+                    if (ate < DIAS && pos - ate > 1e-6) {
+                        const f = pos - ate;
+                        junta(c, { x: h[m].month + pos / DIAS, y: p[ate].y + (p[ate + 1].y - p[ate].y) * f });
+                    }
                 }
             }
-            if (n === 1) for (const k of ['indice', 'misto', 'escolhidas']) out[k].push({ x: h[0].month, y: h[0][k] });
-            const ponta = n === 1 ? h[0].month : h[n - 2].month + Math.floor(fracao * DIAS) / DIAS;
-            h.forEach((x, i) => { if (x.month <= ponta + 1e-9) out.pocket.push({ x: x.month, y: x.pocket }); });
-            out.pocket.push({ x: ponta, y: out.pocket.length ? out.pocket[out.pocket.length - 1].y : h[0].pocket });
-            return { out, ponta };
+            h.forEach(x => { if (x.month <= ponta + 1e-9) { out.pocket.push({ x: x.month, y: x.pocket }); if (x.month >= xMinVis) { lo = Math.min(lo, x.pocket); hi = Math.max(hi, x.pocket); } } });
+            out.pocket.push({ x: ponta, y: out.pocket[out.pocket.length - 1].y });
+            return { out, ponta, lo, hi };
         }
-        const bonito = v => { const p = Math.pow(10, Math.floor(Math.log10(v))), f = v / p; return (f <= 1 ? 1 : f <= 2 ? 2 : f <= 5 ? 5 : 10) * p; };
-        function calcularVista(ponta, out) {
-            const valores = [...out.indice, ...out.misto, ...out.escolhidas, ...out.pocket].map(p => p.y);
-            if (!valores.length) return;
-            const lo = Math.min(...valores), hi = Math.max(...valores);
-            if (completo) { Object.assign(vista, { xMax: MONTHS, yMin: 0, yMax: Math.ceil(Math.max(hi * 1.05, 11000) / 1000) * 1000 }); return; }
-            if (ponta < 0.05 || ponta + 1e-9 < vista.xMax / 4 && vista.xMax > 3) Object.assign(vista, INICIO);   // começo ou jogo reiniciado
-            // X: a primeira paragem que deixa uma pequena margem à frente da ponta (só alarga)
-            const alvoX = PARAGENS.find(p => p >= ponta + Math.max(0.2, ponta * 0.15)) || MONTHS;
-            vista.xMax = Math.max(vista.xMax, Math.min(MONTHS, alvoX));
-            // Y: à volta do que se vê, com ~10 % de margem; alarga quando a linha se aproxima da borda
-            const folga = Math.max(10, (hi - lo) * 0.12), passo = bonito(Math.max(20, (hi - lo) / 4));
-            const novoLo = Math.max(0, Math.floor((lo - folga) / passo) * passo), novoHi = Math.ceil((hi + folga) / passo) * passo;
-            const borda = (vista.yMax - vista.yMin) * 0.05;
-            if (lo < vista.yMin + borda) vista.yMin = Math.min(vista.yMin, novoLo);
-            if (hi > vista.yMax - borda) vista.yMax = Math.max(vista.yMax, novoHi);
-            if (hi >= 8500) vista.yMax = Math.max(vista.yMax, 11000);     // perto dos 10K, a linha do objetivo entra no ecrã
+        // ── ZOOM CONTÍNUO ──
+        // O eixo do tempo alarga um pouco a cada fotograma, sem degraus. A ponta está sempre numa fração do ecrã que só
+        // aumenta (de ~60 % no 1.º mês até 100 % aos 7 anos): nunca anda para trás no ecrã. Antes o eixo saltava
+        // 1 → 3 → 6 → 12 → 24… meses e, em cada salto, a linha encolhia de repente e a ponta recuava de ~87 % para ~45 %.
+        const F0 = 0.6;
+        const fracPonta = p => F0 + (1 - F0) * Math.log(1 + p) / Math.log(1 + MONTHS);
+        const xMaxPara = p => Math.min(MONTHS, Math.max(INICIO.xMax, p / fracPonta(p)));
+        // ── ENQUADRAMENTO POR TROÇO ──
+        // Cada troço em que o mercado corre (a janela da pergunta, o avanço até à ronda seguinte) tem um enquadramento
+        // FIXO: o eixo não se mexe enquanto a linha se desenha, e a linha atravessa uma boa parte do ecrã (até ~1/3),
+        // acabando a ~92 % da largura; à vista ficam sempre pelo menos 12 meses e 1/4 do caminho já feito, para continuar
+        // a parecer o mesmo gráfico. A câmara só muda de enquadramento entre troços, e o servidor diz qual é o
+        // troço seguinte logo na notícia/votação/resposta/história: a mudança faz-se enquanto o cartão de ecrã inteiro
+        // tapa o gráfico. Assim a ponta nunca anda para trás à vista e nunca fica parada num canto (antes: zoom aos
+        // degraus, com a ponta a recuar de ~87 % para ~45 %; ou, com zoom contínuo, a pandemia a 4 píxeis por segundo).
+        let modoVista = 'global', modoDesde = 0;
+        const FIM_TROCO = 0.92, PARTE_MIN = 0.33, VAO_MIN = 12;
+        function focoAtual() {
+            const e = state && state.enquadrar;
+            if (!e || completo || !(e.ate > e.de)) return null;
+            const L = e.ate - e.de;
+            let xMin = 0, xMax = Math.min(MONTHS, Math.max(INICIO.xMax, e.ate / FIM_TROCO));
+            if (L / xMax < PARTE_MIN) {                                     // troço pequeno: aproxima a câmara
+                const vao = Math.max(L / PARTE_MIN, VAO_MIN, 0.25 * e.ate);   // nunca uma lupa: contexto suficiente
+                xMin = e.ate - FIM_TROCO * vao; xMax = xMin + vao;
+                if (xMax > MONTHS) { xMax = MONTHS; xMin = MONTHS - vao; }
+                xMin = Math.max(0, xMin);
+            }
+            return { chave: e.de + '-' + e.ate, xMin, xMax };
         }
-        // Um só ciclo de desenho: revela os dias do mês que chegou e desliza a escala até à vista
-        let animando = false, ultimoQuadro = 0;
+        function calcularVista(ponta, lo, hi, foco) {
+            if (!isFinite(lo)) return;
+            if (completo) { Object.assign(vista, { xMin: 0, xMax: MONTHS, yMin: 0, yMax: Math.ceil(Math.max(hi * 1.05, 11000) / 1000) * 1000 }); return; }
+            if (ponta < 0.05) Object.assign(vista, INICIO);                // começo ou jogo reiniciado
+            const modo = foco ? foco.chave : 'global';
+            if (modo !== modoVista) { modoVista = modo; modoDesde = performance.now(); }
+            vista.xMin = foco ? foco.xMin : 0;
+            vista.xMax = foco ? Math.max(foco.xMax, ponta + 0.02) : xMaxPara(ponta);
+            // Y: a MESMA escala em todo o jogo, sempre a partir dos 0 € e com folga por cima (~20 %); só alarga, devagar.
+            // Uma escala apertada fazia o início parecer disparar e mudava tanto na pandemia que parecia outro gráfico.
+            vista.yMin = 0;
+            vista.yMax = Math.max(vista.yMax, hi * 1.2);
+            if (hi >= 8500) vista.yMax = Math.max(vista.yMax, 11000);     // perto dos 10K, a linha do objetivo entra no ecrã (devagar)
+        }
+        // ── RELÓGIO DO DESENHO ──
+        // A ponta da linha (cabeca, em meses) anda sozinha a cada fotograma (requestAnimationFrame), ao ritmo do mercado
+        // (msMes por mês), e NÃO ao ritmo a que as mensagens chegam. Na wifi de uma sala cheia as mensagens chegam
+        // atrasadas e às vezes em rajada; antes, cada mensagem recomeçava o desenho: a linha parava à espera e depois
+        // saltava. Agora:
+        //  - um relógio alisado estima quando cada mês devia ter chegado (ignora o ruído de cada mensagem);
+        //  - a ponta anda ~0,4 mês atrás dos dados (no máximo 450 ms): um atraso até aí não se nota;
+        //  - se os dados se atrasam mais, a ponta abranda suavemente em vez de bater; quando chegam, acelera até 2,5×
+        //    para recuperar, sem saltos;
+        //  - no último mês de cada troço já não há nada à espera, por isso a folga desaparece e a linha acaba a tempo.
+        // Ecrã recarregado, jogo novo ou um salto grande (reinício do servidor): a ponta vai logo para o fim.
+        const VEL_MIN = 0.3, VEL_MAX = 2.5;
+        let cabeca = 0, relogio = null, ultimoT = 0, animando = false, ultimoQuadro = 0;
+        const fimDados = () => ultimoHist.length ? ultimoHist[ultimoHist.length - 1].month : 0;
+        const mercadoACorrer = () => (estadoJogo === 'FAST' || estadoJogo === 'WINDOW') && !estadoPendente && !(state && (state.paused || state.waitNews));
+        function folgaMs() { return Math.min(450, 0.4 * msMesAtual); }
+        // Chegou um mês novo (fim = o último mês nos dados): acerta o relógio, que diz em que instante esse mês começou
+        function chegouMes(fim, antes, agora) {
+            const ms = msMesAtual;
+            if (relogio && relogio.ms === ms && fim > antes && fim - antes <= 3) {
+                const previsto = relogio.t + (fim - relogio.mes) * ms;
+                const desvio = agora - previsto;
+                // Atrasos (wifi) não puxam o relógio para trás; só se ajusta devagar ao ritmo real do servidor
+                relogio = Math.abs(desvio) < 2 * ms ? { mes: fim, t: previsto + 0.15 * desvio, ms } : { mes: fim, t: agora, ms };
+            } else relogio = { mes: fim, t: agora, ms };
+        }
+        function avancar(agora) {
+            const fim = fimDados(), ms = msMesAtual;
+            const dt = Math.min(100, Math.max(0, agora - ultimoT)); ultimoT = agora;
+            if (cabeca >= fim) { cabeca = fim; return false; }
+            // Onde a ponta devia estar: o mês `relogio.mes` começa em relogio.t e desenha-se durante ms
+            let ideal = relogio ? relogio.mes - 1 + (agora - relogio.t) / ms : fim;
+            const ultimoDoTroco = fim >= alvoMes || !mercadoACorrer();
+            if (!ultimoDoTroco) ideal -= folgaMs() / ms;
+            ideal = Math.min(fim, ideal);
+            let vel = Math.min(VEL_MAX, Math.max(VEL_MIN, 1 + 1.2 * (ideal - cabeca)));
+            if (!mercadoACorrer()) vel = Math.max(vel, 1.5);           // o troço acabou: termina o desenho sem demora
+            const falta = fim - cabeca;
+            if (!ultimoDoTroco && falta < 0.15) vel *= Math.max(0.1, falta / 0.15);   // dados atrasados: abranda, não bate
+            cabeca = Math.min(fim, cabeca + vel * dt / ms);
+            return cabeca < fim;
+        }
+        // Um fotograma: avança a ponta, desliza a escala até à vista e desenha (sem animações do Chart.js)
         function quadro(imediato) {
-            ultimoQuadro = performance.now();
-            const fracao = imediato ? 1 : Math.min(1, (performance.now() - revelar.t0) / revelar.dur);
-            const { out, ponta } = construir(fracao);
-            calcularVista(ponta, out);
-            let falta = fracao < 1;
-            for (const k of ['xMax', 'yMin', 'yMax']) {
-                const d = vista[k] - atual[k];
-                if (!imediato && Math.abs(d) > (k === 'xMax' ? 0.01 : 1)) { atual[k] += d * 0.15; falta = true; } else atual[k] = vista[k];
+            const agora = performance.now();
+            const dt = Math.min(100, Math.max(0, agora - ultimoQuadro));
+            ultimoQuadro = agora;
+            let falta;
+            if (imediato) { cabeca = fimDados(); falta = false; ultimoT = agora; }
+            else falta = avancar(agora);
+            const foco = focoAtual();
+            const { out, ponta, lo, hi } = construir(cabeca, foco ? foco.xMin : 0);
+            calcularVista(ponta, lo, hi, foco);
+            // Deslize por tempo (igual a 30, 60 ou 120 Hz): o eixo X segue de perto a ponta (~80 ms) e, logo a seguir a
+            // uma mudança de enquadramento (foco na pergunta, fim do jogo), move-se como uma câmara (~300 ms); o Y com calma
+            const camara = completo || agora - modoDesde < 2000;
+            const TAU = { xMin: 300, xMax: camara ? 300 : 80, yMin: 400, yMax: 400 };
+            for (const c of ['xMin', 'xMax', 'yMin', 'yMax']) {
+                const d = vista[c] - atual[c];
+                if (!imediato && Math.abs(d) > (c[0] === 'x' ? 0.005 : 0.5)) { atual[c] += d * (1 - Math.exp(-dt / TAU[c])); falta = true; } else atual[c] = vista[c];
             }
             chart.data.datasets[0].data = out.indice;
             chart.data.datasets[1].data = out.misto;
             chart.data.datasets[2].data = out.escolhidas;
             chart.data.datasets[3].data = out.pocket;
+            chart.options.scales.x.min = atual.xMin;
             chart.options.scales.x.max = atual.xMax;
             chart.options.scales.y.min = atual.yMin;
             chart.options.scales.y.max = atual.yMax;
             chart.update('none');
-            if (falta && !imediato && !document.hidden) requestAnimationFrame(() => quadro()); else animando = false;
+            if (estadoPendente && cabeca >= fimDados() - 1e-6) aplicarPendente();
+            if (!imediato && !document.hidden && (falta || estadoPendente)) requestAnimationFrame(() => quadro());
+            else animando = false;
         }
         function desenhar() {
             // Separador escondido: o browser não anima, por isso desenha já o estado final (nunca fica preso)
-            if (document.hidden) { animando = false; return quadro(true); }
-            // Salvaguarda: se o ciclo parou a meio (ex.: o separador esteve escondido), recomeça
-            if (animando && performance.now() - ultimoQuadro > 500) animando = false;
+            if (document.hidden) { animando = false; quadro(true); if (estadoPendente) aplicarPendente(); return; }
+            if (animando && performance.now() - ultimoQuadro > 500) animando = false;   // o ciclo parou a meio: recomeça
             if (!animando) {
-                animando = true; requestAnimationFrame(() => quadro());
+                animando = true; ultimoT = ultimoQuadro = performance.now();
+                requestAnimationFrame(() => quadro());
                 // Se o browser não correr a animação (ecrã em segundo plano), desenha o estado final na mesma
                 const pedido = performance.now();
-                setTimeout(() => { if (animando && ultimoQuadro < pedido) { animando = false; quadro(true); } }, 300);
+                setTimeout(() => { if (animando && ultimoQuadro <= pedido) { animando = false; quadro(true); if (estadoPendente) aplicarPendente(); } }, 300);
             }
         }
         document.addEventListener('visibilitychange', () => { if (!document.hidden) { animando = false; desenhar(); } });
 
         socket.on('screen', ({ history }) => {
-            const novoMes = history.length === ultimoHist.length + 1 && ['FAST', 'WINDOW'].includes(estadoJogo);
+            const antes = fimDados(), mesmoJogo = ultimoHist.length > 0;
             ultimoHist = history;
-            // Um mês novo com o mercado a correr desenha-se dia a dia; um salto (ecrã recarregado) aparece logo inteiro
-            revelar = novoMes ? { t0: performance.now(), dur: msMesAtual } : { t0: -1e9, dur: 1 };
+            const fim = fimDados(), agora = performance.now();
+            if (fim === antes && mesmoJogo) return;                 // nada de novo (ex.: um voto): o desenho continua como estava
+            const continuo = mesmoJogo && fim > antes && fim - antes <= 3;   // 1 a 3 meses novos: desenha-se ao ritmo, sem saltos
+            if (continuo) chegouMes(fim, antes, agora);
+            else { relogio = null; cabeca = fim; }                   // ecrã recarregado, jogo reiniciado ou salto grande
             desenhar();
         });
 
@@ -574,7 +676,21 @@
             if (s.status === 'FINISHED') tocar('final');
         }
 
+        let estadoPendente = null, esperaAte = 0;
+        function aplicarPendente() { const s = estadoPendente; estadoPendente = null; if (s) aplicarEstado(s); }
         socket.on('state', s => {
+            const corria = estadoJogo === 'FAST' || estadoJogo === 'WINDOW';
+            const vaiCorrer = s.status === 'FAST' || s.status === 'WINDOW';
+            // O mercado parou (resposta, notícia, decisão…) mas a linha ainda não acabou: o cartão espera por ela
+            if (s.gameId === jogoId && (corria || estadoPendente) && !vaiCorrer && cabeca < fimDados() - 1e-6) {
+                if (!estadoPendente) esperaAte = performance.now() + 1500;
+                estadoPendente = s;
+                if (performance.now() < esperaAte) { setTimeout(() => { if (estadoPendente && performance.now() >= esperaAte) aplicarPendente(); }, esperaAte - performance.now() + 20); desenhar(); return; }
+            }
+            if (estadoPendente) estadoPendente = null;
+            aplicarEstado(s);
+        });
+        function aplicarEstado(s) {
             state = s;
             // Embutido num slide (iframe), o botão do som não aparece: o ecrã funciona sem nenhum clique
             botaoSom.hidden = somAtivo || !s.sound || window.self !== window.top;
@@ -589,9 +705,11 @@
             bands = s.bands || [];
             // No fim e na conclusão, o gráfico mostra os 7 anos inteiros; nas pausas e na história fica como está
             const fim = s.status === 'FINISHED' || s.status === 'CONCLUSION';
-            if (s.gameId !== jogoId) { jogoId = s.gameId; cacheDias.clear(); desenhar(); }   // a semente dos dias depende do jogo
+            if (s.gameId !== jogoId) { jogoId = s.gameId; cacheDias.clear(); cachePontos.clear(); desenhar(); }   // a semente dos dias depende do jogo
             estadoJogo = s.status;
             msMesAtual = s.msMes || 650;   // o ritmo do mercado: os dias de cada mês desenham-se ao longo desse tempo
+            alvoMes = s.target || 0;       // o último mês deste troço
+            desenhar();                    // o enquadramento pode mudar com o estado (foco na pergunta)
             if (fim !== completo) { completo = fim; desenhar(); }
 
             // Quem está a jogar e com que perfil (sem pontos nem rankings)
@@ -612,7 +730,7 @@
             if (s.status === 'CONCLUSION' && s.scenarios) renderConclusion(s.scenarios);
             chart.update('none');
             tick();
-        });
+        }
 
         // O retrato da sala durante o check-in
         function renderRoom(sv) {

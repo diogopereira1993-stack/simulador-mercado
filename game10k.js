@@ -376,13 +376,15 @@ module.exports = function setupGame10k(io, opts = {}) {
         if (game.month >= target) return onDone();
         // Cada mês chega no INÍCIO do seu tempo (o ecrã desenha-o dia a dia durante esse tempo) e o passo seguinte
         // (resposta, notícia, decisão) só abre depois de o último mês acabar de se desenhar. Duração total = meses × ms.
-        const passo = () => {
+        // O primeiro mês sai no broadcast de quem chamou (goToRound, closeVote): um só envio por mês. Antes saíam dois
+        // seguidos e o ecrã de sala desenhava o 1.º mês de uma vez e ficava parado o resto do tempo desse mês.
+        const passo = primeiro => {
             if (game.paused) return;
             if (game.month >= target) { stop(); onDone(); return; }
             stepMonth();
-            broadcast();
+            if (primeiro !== true) broadcast();
         };
-        passo();
+        passo(true);
         timer = setInterval(passo, ms);
     }
 
@@ -414,6 +416,7 @@ module.exports = function setupGame10k(io, opts = {}) {
             game.round = ROUNDS.length;   // depois da última ronda: só o plano até ao fim dos 7 anos
             game.status = 'FAST';
             game.news = 'Os últimos meses do teu plano.';
+            game.segDe = game.month;      // onde começa este troço (só para o enquadramento do ecrã de sala)
             runTo(TOTAL_MONTHS, msFast(TOTAL_MONTHS - game.month), finish);
             return broadcast();
         }
@@ -421,6 +424,7 @@ module.exports = function setupGame10k(io, opts = {}) {
         game.status = 'FAST';
         game.news = 'O tempo passa. O teu plano continua: um reforço todos os meses.';
         game.waitNews = false;
+        game.segDe = game.month;
         runTo(ROUNDS[i].at, msFast(ROUNDS[i].at - game.month), () => chegada(i));
         broadcast();
     }
@@ -622,8 +626,10 @@ module.exports = function setupGame10k(io, opts = {}) {
             gameId: game.id,
             status: s,
             paused: game.paused,
-            waitNews: !!game.waitNews,
-            msMes: game.msMes || FAST_MS,            // o ritmo atual do mercado (ms por mês), para o desenho dos dias               // mercado parado à chegada da ronda, à espera do admin
+            waitNews: !!game.waitNews,               // mercado parado à chegada da ronda, à espera do admin
+            msMes: game.msMes || FAST_MS,            // o ritmo atual do mercado (ms por mês), para o desenho dos dias
+            target: game.target,                     // até que mês corre o mercado neste troço (o ecrã acaba o desenho a tempo)
+            enquadrar: enquadramento(),               // o troço que o ecrã de sala enquadra (ver enquadramento())
             sound,
             month: game.month,
             year: d.year,
@@ -662,8 +668,24 @@ module.exports = function setupGame10k(io, opts = {}) {
             nextConclusion: s === 'CONCLUSION' ? CONCLUSION_MONTHLY[CONCLUSION_MONTHLY.indexOf(game.conclusion) + 1] || null : CONCLUSION_MONTHLY[0],
             byMonthly: over ? byMonthly() : null,
             refs: Object.fromEntries(Object.entries(game.refs).map(([k, p]) => [k, planSummary(p)])),
-            bands: BANDS.filter(b => game.month >= b.from)
+            bands: BANDS.filter(b => game.month > b.from)   // só depois de o mercado entrar na crise: durante a notícia e a votação dessa ronda ainda não aparece (seria spoiler)
         };
+    }
+
+    // O troço de mercado que o ecrã de sala enquadra agora ou a seguir: a janela da pergunta, o avanço até à ronda
+    // seguinte, ou os últimos meses. Na história e no check-in já é o troço seguinte, para a câmara mudar de
+    // enquadramento enquanto o cartão de ecrã inteiro tapa o gráfico. Só o desenho; o jogo não muda.
+    function enquadramento() {
+        const s = game.status, r = ROUNDS[game.round];
+        if (s === 'FAST') return { de: game.segDe ?? game.month, ate: game.target };
+        if (s === 'HISTORY' || s === 'LOBBY') {
+            const prox = ROUNDS[game.round + 1];
+            if (!prox) return { de: game.month, ate: TOTAL_MONTHS };
+            if (prox.at <= game.month) return { de: prox.at, ate: prox.at + prox.horizon };   // a ronda seguinte começa já
+            return { de: game.month, ate: prox.at };
+        }
+        if (r && ['DECIDE', 'NEWS', 'VOTING', 'WINDOW', 'REVEAL'].includes(s)) return { de: r.at, ate: r.at + r.horizon };
+        return null;
     }
 
     function questionText(r) {
