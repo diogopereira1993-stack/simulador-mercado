@@ -205,8 +205,8 @@
         <span class="field-label">Podes mudar de perfil se preferires</span>
         <div class="profiles">
             <button class="profile-opt" data-profile="indice"><i class="dot" style="background: var(--c-indice)"></i><div><b>Índice</b><span>100 % num ETF de índice (ex.: S&amp;P 500)</span></div></button>
-            <button class="profile-opt" data-profile="misto"><i class="dot" style="background: var(--c-misto)"></i><div><b>Índice + ações escolhidas</b><span>70 % ETF de índice · 30 % ações escolhidas</span></div></button>
-            <button class="profile-opt" data-profile="escolhidas"><i class="dot" style="background: var(--c-escolhidas)"></i><div><b>Ações escolhidas</b><span>35 % ETF de índice · 65 % ações escolhidas</span></div></button>
+            <button class="profile-opt" data-profile="misto"><i class="dot" style="background: var(--c-misto)"></i><div><b>Índice + ações individuais</b><span>70 % ETF de índice · 30 % ações individuais</span></div></button>
+            <button class="profile-opt" data-profile="escolhidas"><i class="dot" style="background: var(--c-escolhidas)"></i><div><b>Ações individuais</b><span>35 % ETF de índice · 65 % ações individuais</span></div></button>
         </div>
 
         <button class="btn btn-primary" id="join-btn" style="margin-top: 14px;">Confirmar e entrar</button>
@@ -276,7 +276,7 @@
         const pct = v => (v >= 0 ? '+' : '−') + Math.abs(v * 100).toFixed(0) + ' %';
         const css = name => getComputedStyle(document.documentElement).getPropertyValue(name).trim();
         const COLOR = { indice: '--c-indice', misto: '--c-misto', escolhidas: '--c-escolhidas' };
-        const SHORT = { indice: 'Índice', misto: 'Índice + ações', escolhidas: 'Ações escolhidas' };
+        const SHORT = { indice: 'Índice', misto: 'Índice + ações', escolhidas: 'Ações individuais' };
         const CHOICE = { MANTENHO: 'mantenho o plano', PARO: 'paro os reforços durante um ano', VENDO: 'vendo tudo e volto daqui a um ano' };
 
         // Identidade do jogador guardada no telemóvel, para sobreviver a quedas de ligação
@@ -292,7 +292,7 @@
         let state = null, me = null, finalClosed = false, clockOffset = 0, lastValue = null, lastLen = 0;
 
         // ── CHECK-IN ─────────────────────────────────────
-        // horizon e drop dão pontos (0 a 2) para o risco; interest decide quanto vai para ações escolhidas;
+        // horizon e drop dão pontos (0 a 2) para o risco; interest decide quanto vai para ações individuais;
         // monthly é o reforço do plano; emergency e experience servem para conhecer a sala
         const QUESTIONS = [
             { key: 'horizon', title: 'Quando vais precisar do dinheiro que investires?', options: [
@@ -323,8 +323,8 @@
         ];
         const PROFILE_TEXT = {
             indice:     { label: 'Índice', why: 'Queres algo simples, ou vais precisar do dinheiro mais cedo. Um ETF de índice dá-te centenas de empresas de uma vez, sem teres de escolher nenhuma.' },
-            misto:      { label: 'Índice + ações escolhidas', why: 'Tens tempo pela frente e queres aprender a escolher empresas, com uma base estável. A maior parte fica no índice; uma parte vai para ações escolhidas com critério.' },
-            escolhidas: { label: 'Ações escolhidas', why: 'Tens muitos anos pela frente, aguentas quedas maiores e gostas de acompanhar empresas. A maior parte vai para ações escolhidas, com o índice como base: mais potencial e mais oscilação.' }
+            misto:      { label: 'Índice + ações individuais', why: 'Tens tempo pela frente e queres aprender a escolher empresas, com uma base estável. A maior parte fica no índice; uma parte vai para ações individuais com critério.' },
+            escolhidas: { label: 'Ações individuais', why: 'Tens muitos anos pela frente, aguentas quedas maiores e gostas de acompanhar empresas. A maior parte vai para ações individuais, com o índice como base: mais potencial e mais oscilação.' }
         };
         let answers = {};
         try { answers = JSON.parse(load('10k-answers') || '{}') || {}; } catch (e) { answers = {}; }

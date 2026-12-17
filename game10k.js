@@ -21,15 +21,15 @@ const msFast = meses => meses >= 1 ? Math.max(FAST_MS, FAST_MIN_MS / meses) : FA
 const msWindow = meses => meses >= 1 ? Math.max(WINDOW_MS, WINDOW_MIN_MS / meses) : WINDOW_MS;
 const CASH_RATE = 0.01;             // depósito: onde fica o dinheiro de quem para ou vende
 const DECISION_MONTHS = 12;         // quem para ou vende volta ao plano um ano depois
-const PICKS_BETA = 1.3;             // simulação: as ações escolhidas oscilam 1,3 vezes o índice
+const PICKS_BETA = 1.3;             // simulação: as ações individuais oscilam 1,3 vezes o índice
 const PICKS_NOISE = 0.015;          // e têm uma parte própria, que soma zero ao longo dos 7 anos
 const PROJECTION_RATE = 0.07;       // para estimar quando chega aos 10K quem não chegou em 7 anos
 
-// Todos os perfis são 100 % ações; muda a parte num ETF de índice e a parte em ações escolhidas
+// Todos os perfis são 100 % ações; muda a parte num ETF de índice e a parte em ações individuais
 const PROFILES = {
     indice:     { label: 'Índice',                    index: 1,    picks: 0 },
-    misto:      { label: 'Índice + ações escolhidas', index: 0.7,  picks: 0.3 },
-    escolhidas: { label: 'Ações escolhidas',          index: 0.35, picks: 0.65 }
+    misto:      { label: 'Índice + ações individuais', index: 0.7,  picks: 0.3 },
+    escolhidas: { label: 'Ações individuais',          index: 0.35, picks: 0.65 }
 };
 
 const DECISIONS = {
@@ -267,7 +267,7 @@ function buildIndexPath() {
     throw new Error('Guião do mercado incoerente com as respostas das rondas');
 }
 
-// As ações escolhidas: 1,3 vezes o índice, mais uma parte própria que soma zero nos 7 anos
+// As ações individuais: 1,3 vezes o índice, mais uma parte própria que soma zero nos 7 anos
 function buildPicksPath(index) {
     const own = index.map(() => gaussian() * PICKS_NOISE);
     const mean = own.reduce((a, b) => a + b, 0) / own.length;

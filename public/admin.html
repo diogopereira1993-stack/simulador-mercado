@@ -224,7 +224,7 @@
             document.getElementById('s-avg').innerText = s.avgScore.toFixed(1).replace('.', ',');
             const sv = s.survey, share = n => Math.round(n / sv.answered * 100) + ' %';
             document.getElementById('survey-line').innerText = sv.answered
-                ? `Check-in (${sv.answered}): ${sv.profiles.indice} Índice, ${sv.profiles.misto} Índice + ações, ${sv.profiles.escolhidas} Ações escolhidas · ${sv.avgMonthly} € por mês em média · ${share(sv.neverInvested)} nunca investiram · ${share(sv.wouldSell)} vendiam numa queda de 30 % · ${share(sv.noEmergency)} sem fundo de emergência`
+                ? `Check-in (${sv.answered}): ${sv.profiles.indice} Índice, ${sv.profiles.misto} Índice + ações, ${sv.profiles.escolhidas} Ações individuais · ${sv.avgMonthly} € por mês em média · ${share(sv.neverInvested)} nunca investiram · ${share(sv.wouldSell)} vendiam numa queda de 30 % · ${share(sv.noEmergency)} sem fundo de emergência`
                 : 'Check-in: ainda sem respostas.';
             renderNotes(); renderScript();
         });

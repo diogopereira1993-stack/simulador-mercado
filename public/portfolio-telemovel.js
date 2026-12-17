@@ -223,7 +223,7 @@
         const sugestao = eu.perfil === 'indice'
             ? `No jogo, o teu perfil (${esc(eu.perfilNome)}) tinha tudo no índice. Aqui começa com ${Math.round(eu.etfSugerido * 100)} % para experimentares com uma parte pequena em empresas.`
             : `No jogo, o teu perfil (${esc(eu.perfilNome)}) tinha ${Math.round(eu.perfilIndice * 100)} % no índice. Começa igual e muda se quiseres.`;
-        const jaTens = 'Já tens um ETF? Põe 0 % e usa isto só para as ações escolhidas.';
+        const jaTens = 'Já tens um ETF? Põe 0 % e usa isto só para as ações individuais.';
         return `${passo('CARTEIRA')}
             <h1 class="pf-h1">Monta a tua carteira</h1>
             <p class="pf-lead">Quanto pões para começar e como divides, aos preços de hoje. Compras ações inteiras: ficam registadas em teu nome.</p>

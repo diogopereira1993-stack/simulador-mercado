@@ -154,8 +154,8 @@
                 <h2>O plano de cada perfil, com 150 € por mês</h2>
                 <div class="legend">
                     <span><i style="background: var(--c-indice)"></i>Índice</span>
-                    <span><i style="background: var(--c-misto)"></i>Índice + ações escolhidas</span>
-                    <span><i style="background: var(--c-escolhidas)"></i>Ações escolhidas</span>
+                    <span><i style="background: var(--c-misto)"></i>Índice + ações individuais</span>
+                    <span><i style="background: var(--c-escolhidas)"></i>Ações individuais</span>
                     <span><i style="background: var(--c-pocket)"></i>Do teu bolso</span>
                 </div>
             </div>
@@ -197,7 +197,7 @@
                 <div class="profile-bars">
                     <div class="bar-row"><span><i style="background: var(--c-indice)"></i>Índice</span><div class="track"><div class="fill" id="pb-indice" style="background: var(--c-indice)"></div></div><b id="pn-indice">0</b></div>
                     <div class="bar-row"><span><i style="background: var(--c-misto)"></i>Índice + ações</span><div class="track"><div class="fill" id="pb-misto" style="background: var(--c-misto)"></div></div><b id="pn-misto">0</b></div>
-                    <div class="bar-row"><span><i style="background: var(--c-escolhidas)"></i>Ações escolhidas</span><div class="track"><div class="fill" id="pb-escolhidas" style="background: var(--c-escolhidas)"></div></div><b id="pn-escolhidas">0</b></div>
+                    <div class="bar-row"><span><i style="background: var(--c-escolhidas)"></i>Ações individuais</span><div class="track"><div class="fill" id="pb-escolhidas" style="background: var(--c-escolhidas)"></div></div><b id="pn-escolhidas">0</b></div>
                 </div>
             </div>
             <div class="card room-card"><div class="lbl">Nunca investiram</div><div class="room-big" id="r-never">—</div></div>
@@ -280,7 +280,7 @@
                 <table class="dec-table" id="fin-dec-table"></table>
             </div>
             <div class="card">
-                <div class="lbl">Índice + ações escolhidas, com cada reforço</div>
+                <div class="lbl">Índice + ações individuais, com cada reforço</div>
                 <div style="position: relative; height: 33vh; margin-top: 0.4vh;"><canvas id="fin-lines"></canvas></div>
             </div>
         </div>
@@ -353,8 +353,8 @@
                 datasets: [
                     // Sem curvatura: com todos os dias desenhados, a linha fica igual e o que já está desenhado nunca muda de forma
                     line('Índice', css('--c-indice'), { tension: 0 }),
-                    line('Índice + ações escolhidas', css('--c-misto'), { tension: 0 }),
-                    line('Ações escolhidas', css('--c-escolhidas'), { tension: 0 }),
+                    line('Índice + ações individuais', css('--c-misto'), { tension: 0 }),
+                    line('Ações individuais', css('--c-escolhidas'), { tension: 0 }),
                     line('Do teu bolso', css('--c-pocket'), { borderWidth: 3, borderDash: [8, 6], tension: 0, stepped: true }),
                     line('Objetivo', css('--text'), { borderWidth: 2, borderDash: [3, 5], data: [{ x: 0, y: 10000 }, { x: MONTHS, y: 10000 }] })
                 ]
@@ -737,7 +737,7 @@
             // Quem está a jogar e com que perfil (sem pontos nem rankings)
             const sv = s.survey;
             document.getElementById('sala').innerHTML = `<div class="sala-big">${s.players}</div><div class="sala-sub">${s.players === 1 ? 'pessoa' : 'pessoas'} a jogar${sv.avgMonthly ? ` · ${sv.avgMonthly} € por mês, em média` : ''}</div>` +
-                [['indice', 'Índice'], ['misto', 'Índice + ações escolhidas'], ['escolhidas', 'Ações escolhidas']]
+                [['indice', 'Índice'], ['misto', 'Índice + ações individuais'], ['escolhidas', 'Ações individuais']]
                     .map(([k, label]) => `<div class="sala-row"><i style="background: var(--c-${k})"></i>${label}<b>${sv.profiles[k]}</b></div>`).join('');
 
             ['lobby', 'news-ov', 'vote', 'decide', 'reveal', 'history', 'final', 'conclusion'].forEach(id => document.getElementById(id).classList.remove('show'));
@@ -807,7 +807,7 @@
             document.getElementById('decide-kicker').innerText = `A tua carteira · Ano ${s.year}, ${s.monthLabel}`;
             const r = s.refs;
             document.getElementById('decide-title').innerText = `As carteiras caíram até ${pctAbs(r.escolhidas.drawdown)} desde o máximo. O que fazes ao teu plano?`;
-            document.getElementById('decide-dd').innerHTML = [['indice', 'Índice'], ['misto', 'Índice + ações escolhidas'], ['escolhidas', 'Ações escolhidas']]
+            document.getElementById('decide-dd').innerHTML = [['indice', 'Índice'], ['misto', 'Índice + ações individuais'], ['escolhidas', 'Ações individuais']]
                 .map(([k, label]) => `<span><i style="background: var(--c-${k})"></i>${label} <b>${pctNeg(r[k].drawdown)}</b></span>`).join('');
             show('decide-callback', !!s.callback);
             document.getElementById('decide-callback').innerText = s.callback || '';
