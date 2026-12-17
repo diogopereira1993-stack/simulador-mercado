@@ -1,0 +1,661 @@
+<!doctype html>
+<html lang="pt-PT"><head><meta charset="utf-8">
+<!-- GERADO por picks/construir_picks.py a partir de picks/modelo.html. Não editar à mão: editar o modelo e voltar a correr ./atualizar-picks.sh -->
+<title>MF Picks · slides vivos</title>
+<style>
+
+/* Linguagem do Moneyflix Hub (cartões brancos, sombra suave, ícones de linha em mosaicos coloridos)
+   + da app (números grandes, pílulas verde/vermelho, tabelas com cabeçalho pequeno em maiúsculas). */
+:root {
+  --bg: #F5F5F7; --card: #FFFFFF; --text: #1D1D1F; --sub: #6E6E73; --muted: #A1A1A6; --line: #E8E8ED;
+  --accent: var(--accent); --accent-2: var(--accent-2);
+  --up: #15803D; --up-soft: #E6F6EC; --up-strong: #14532D;
+  --down: #C62A2F; --down-soft: #FDECEC;
+  --orange: var(--serie-b); --orange-soft: #FEF3E2;
+  --indigo: #5E5CE6;
+  --shadow: 0 1px 2px rgba(0,0,0,.04), 0 10px 30px rgba(0,0,0,.06), 0 0 0 1px rgba(0,0,0,.04);
+  --shadow-up: 0 2px 4px rgba(0,0,0,.05), 0 24px 60px rgba(0,0,0,.12), 0 0 0 1px rgba(0,0,0,.04);
+  --display: 'Inter Tight', 'Inter', -apple-system, sans-serif;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { height: 100%; background: #0B0B0C; overflow: hidden; }
+body { font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif; color: var(--text); -webkit-font-smoothing: antialiased; }
+#palco { position: absolute; left: 50%; top: 50%; width: 1920px; height: 1080px; }
+.slide { position: absolute; inset: 0; background: var(--bg); padding: 150px 128px 128px; display: none; flex-direction: column; overflow: hidden; }
+.slide.ativo { display: flex; }
+
+/* barra de topo, como a navbar de vidro do Hub */
+.topo { position: absolute; top: 0; left: 0; right: 0; height: 96px; display: flex; align-items: center; justify-content: space-between;
+        padding: 0 128px; border-bottom: 1px solid rgba(0,0,0,.06); background: rgba(245,245,247,.8); }
+.topo img { height: 30px; }
+.topo .dir { display: flex; align-items: center; gap: 16px; }
+.chip { font-size: 19px; font-weight: 600; padding: 8px 16px; border-radius: 999px; background: var(--accent-soft); color: var(--accent-ink); }
+.chip.cinza { background: rgba(0,0,0,.05); color: var(--sub); }
+.pag { font-size: 19px; font-weight: 500; color: var(--muted); font-variant-numeric: tabular-nums; min-width: 64px; text-align: right; }
+
+.rodape { position: absolute; left: 128px; right: 128px; bottom: 40px; font-size: 16px; line-height: 1.5; color: var(--muted); }
+.rodape b { color: var(--sub); font-weight: 600; }
+
+.kicker { font-size: 24px; font-weight: 600; color: var(--sub); margin-bottom: 16px; }
+.kicker em { font-style: normal; color:var(--accent-ink); }
+h1, h2 { font-family: var(--display); font-weight: 800; letter-spacing: -.035em; }
+h1 { font-size: 112px; line-height: .98; }
+h2 { font-size: 68px; line-height: 1.04; max-width: 1560px; }
+.lead { font-size: 32px; line-height: 1.45; color: var(--sub); max-width: 1300px; }
+.lead b { color: var(--text); font-weight: 600; }
+
+.card { background: var(--card); border-radius: 28px; box-shadow: var(--shadow); padding: 40px 44px; position: relative; }
+.grid { display: grid; gap: 28px; }
+.g2 { grid-template-columns: 1fr 1fr; } .g3 { grid-template-columns: repeat(3, 1fr); } .g4 { grid-template-columns: repeat(4, 1fr); }
+.mt-s { margin-top: 36px; } .mt { margin-top: 56px; }
+
+/* mosaico de ícone, como os cartões do Hub */
+.tile { width: 72px; height: 72px; border-radius: 20px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+.tile svg { width: 36px; height: 36px; }
+.tile.s { width: 56px; height: 56px; border-radius: 16px; } .tile.s svg { width: 28px; height: 28px; }
+.ttl { font-size: 28px; font-weight: 700; letter-spacing: -.01em; }
+.desc { font-size: 22px; line-height: 1.45; color: var(--sub); margin-top: 8px; }
+
+.num { font-family: var(--display); font-weight: 800; letter-spacing: -.04em; line-height: 1; font-variant-numeric: tabular-nums; }
+.n-xl { font-size: 132px; } .n-l { font-size: 96px; } .n-m { font-size: 64px; } .n-s { font-size: 44px; }
+.azul { color:var(--accent-ink); } .verde { color: var(--up); } .vermelho { color: var(--down); } .laranja { color: var(--serie-b); } .cinza { color: var(--muted); }
+
+/* pílulas de retorno, como na app */
+.pil { display: inline-flex; align-items: center; gap: 8px; font-weight: 700; font-variant-numeric: tabular-nums; border-radius: 999px; padding: 6px 14px; font-size: 22px; white-space: nowrap; }
+.pil.up { background: var(--up-soft); color: var(--up); } .pil.down { background: var(--down-soft); color: var(--down); }
+.pil.neu { background: rgba(0,0,0,.05); color: var(--sub); }
+.pil.up.forte { background: var(--up-strong); color: #fff; } .pil.down.forte { background: var(--down); color: #fff; }
+.pil .tri { font-size: .7em; }
+
+/* tabelas, como «Ativos» na app */
+table.t { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+table.t th { font-size: 17px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); text-align: right; padding: 0 0 18px; }
+table.t td { font-size: 28px; text-align: right; padding: 15px 0; border-top: 1px solid var(--line); }
+table.t th:first-child, table.t td:first-child { text-align: left; }
+table.t td .s { display: block; font-size: 18px; color: var(--muted); margin-top: 4px; font-weight: 500; }
+table.t tr.vazio td { color: var(--muted); }
+
+/* logótipos das empresas */
+.logo { width: 40px; height: 40px; border-radius: 12px; object-fit: contain; background: #fff; box-shadow: 0 0 0 1px rgba(0,0,0,.06); flex-shrink: 0; }
+.logo.l { width: 64px; height: 64px; border-radius: 16px; }
+.emp { display: inline-flex; align-items: center; gap: 12px; font-weight: 600; }
+
+/* colunas */
+.cols { display: flex; align-items: flex-end; gap: 48px; height: 470px; border-bottom: 2px solid var(--line); }
+.col { flex: 1; height: 100%; display: flex; flex-direction: column; justify-content: flex-end; align-items: center; }
+.col .bar { width: 100%; max-width: 200px; border-radius: 14px 14px 4px 4px; }
+.col .v { font-family: var(--display); font-size: 44px; font-weight: 800; letter-spacing: -.03em; margin-bottom: 14px; font-variant-numeric: tabular-nums; }
+.colleg { display: flex; gap: 48px; margin-top: 18px; }
+.colleg div { flex: 1; text-align: center; font-size: 22px; font-weight: 600; }
+.colleg small { display: block; font-size: 18px; color: var(--muted); font-weight: 500; margin-top: 4px; }
+
+/* capa e secção */
+.capa { justify-content: center; }
+.secao { justify-content: center; background: #1C1C1E; color: #F5F5F7; }
+.secao .topo { background: transparent; border-color: rgba(255,255,255,.08); }
+.secao .lead { color: #A1A1A6; }
+.secao h1 { font-size: 150px; }
+.pilha { position: absolute; right: 128px; top: 250px; width: 620px; height: 620px; }
+.pilha .card { position: absolute; width: 470px; padding: 32px 36px; box-shadow: var(--shadow-up); }
+
+/* notificações (o ruído) */
+.notif { display: flex; gap: 20px; padding: 26px 28px; border-radius: 26px; background: rgba(255,255,255,.92); box-shadow: var(--shadow); }
+.notif .meta { font-size: 17px; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; color: var(--muted); display: flex; justify-content: space-between; }
+.notif .tt { font-size: 25px; font-weight: 700; margin-top: 6px; letter-spacing: -.01em; }
+.notif .bd { font-size: 21px; color: var(--sub); margin-top: 4px; line-height: 1.4; }
+
+/* pontos */
+#strip { position: relative; height: 470px; margin-top: 24px; }
+.ponto { position: absolute; width: 24px; height: 24px; border-radius: 50%; transform: translate(-50%, -50%); box-shadow: 0 0 0 2px var(--bg); }
+.ponto.ex { background: var(--bg) !important; box-shadow: inset 0 0 0 3px var(--sub), 0 0 0 2px var(--bg); }
+.eixo { position: absolute; bottom: 0; left: 0; right: 0; height: 2px; background: var(--line); }
+.tick { position: absolute; bottom: -38px; transform: translateX(-50%); font-size: 18px; color: var(--muted); font-variant-numeric: tabular-nums; }
+.linhav { position: absolute; top: 0; bottom: 0; border-left: 2px dashed var(--text); }
+.linhav span { position: absolute; top: 110px; left: 10px; font-size: 19px; font-weight: 700; white-space: nowrap; background: var(--bg); padding: 2px 6px; }
+.nota-strip { position: absolute; top: 0; font-size: 18px; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; color: var(--muted); line-height: 1.7; }
+.nota-strip div { text-transform: none; letter-spacing: 0; display: flex; gap: 10px; margin-top: 6px; }
+.leg { display: flex; gap: 32px; font-size: 20px; color: var(--sub); margin-top: 58px; align-items: center; }
+.leg i { display: inline-block; width: 16px; height: 16px; border-radius: 50%; vertical-align: -1px; margin-right: 10px; }
+
+/* linhas de dados dentro de cartões */
+.lin { display: flex; justify-content: space-between; align-items: center; font-size: 21px; color: var(--sub); padding: 12px 0; border-top: 1px solid var(--line); font-variant-numeric: tabular-nums; }
+.lin b { color: var(--text); font-weight: 600; }
+
+/* barra de alocação */
+.aloc { display: flex; gap: 4px; height: 18px; margin-top: 28px; }
+.aloc span { border-radius: 6px; }
+.aloc-leg { display: flex; justify-content: space-between; font-size: 20px; color: var(--sub); margin-top: 12px; font-variant-numeric: tabular-nums; }
+
+/* camadas */
+.camada { display: flex; align-items: center; gap: 26px; padding: 22px 30px; border-radius: 22px; background: var(--card); box-shadow: var(--shadow); }
+.camada .ttl { font-size: 28px; } .camada .k { margin-left: auto; font-size: 21px; color: var(--sub); text-align: right; }
+.camada.base { background: linear-gradient(145deg, var(--accent), var(--accent-2)); color: var(--on-accent); }
+.camada.base .k { color: var(--on-accent); }
+
+#nav { position: fixed; bottom: 10px; left: 50%; transform: translateX(-50%); display: flex; gap: 6px; opacity: 0; transition: opacity .3s; }
+body:hover #nav { opacity: .6; }
+#nav i { width: 8px; height: 8px; border-radius: 50%; background: #555; cursor: pointer; }
+#nav i.on { background: #fff; }
+@media print {
+  html, body { background: #fff; overflow: visible; height: auto; }
+  #palco { position: static; transform: none !important; width: auto; height: auto; }
+  .slide { display: flex !important; position: relative; width: 1920px; height: 1080px; page-break-after: always; }
+  .card, .notif, .camada, .pilha .card { box-shadow: none !important; border: 1px solid #E5E5EA; }
+  #nav { display: none; }
+  @page { size: 1920px 1080px; margin: 0; }
+}
+
+.ab{--bg:#F5F5F7;--card:#fff;--ink:#1d1d1f;--muted:#6e6e73;--soft:#86868b;--line:#e5e5ea;--gold:var(--accent);--gold-soft:var(--accent-soft);--red:#C62A2F;--red-soft:#FDECEC}
+.ab .abs{position:absolute;inset:0;padding:80px 110px 80px;display:none;flex-direction:column}
+.ab .abs.on{display:flex}
+.ab .kicker{font-size:22px;font-weight:700;color:var(--ink);letter-spacing:.04em;margin-bottom:20px;text-transform:uppercase;display:inline-block;align-self:flex-start;border-bottom:4px solid var(--gold);padding-bottom:4px}
+.ab .kicker.muted{border-bottom-color:var(--line);color:var(--muted)}
+.ab h1{font-size:84px;line-height:1.05;font-weight:800;letter-spacing:-.025em}
+.ab h2{font-size:54px;line-height:1.12;font-weight:800;letter-spacing:-.02em;max-width:1380px}
+.ab .hl{text-decoration:underline;text-decoration-color:var(--gold);text-decoration-thickness:4px;text-underline-offset:9px}
+.ab p.lead{font-size:34px;line-height:1.35;color:var(--muted);margin-top:28px;max-width:1250px}
+.ab .src{position:absolute;left:110px;right:200px;bottom:42px;font-size:18px;color:var(--soft);line-height:1.3}
+.ab .num{position:absolute;right:56px;bottom:40px;font-size:18px;color:var(--soft)}
+.ab .logo{position:absolute;right:110px;top:70px;height:30px}
+.ab .row{display:flex;gap:32px}
+.ab .card{background:var(--card);border-radius:20px;padding:34px 38px;border:1px solid var(--line)}
+.ab .card.gold{border:2px solid var(--gold);background:#fff}
+.ab .card h3{font-size:32px;font-weight:700;margin-bottom:10px;letter-spacing:-.01em;line-height:1.2}
+.ab .card p{font-size:25px;line-height:1.4;color:var(--muted)}
+.ab .card p b{color:var(--ink)}
+.ab .big{font-size:100px;font-weight:800;letter-spacing:-.03em;line-height:1}
+.ab .big-card{flex:1;padding:50px}
+.ab .big-card h2{font-size:52px;margin:10px 0 18px}
+.ab .red{color:var(--red)}
+.ab .muted{color:var(--muted)}
+.ab .center{justify-content:center}
+.ab .hands{display:flex;gap:32px;margin-top:60px}
+.ab .hands .card{flex:1;text-align:center;padding:60px 30px}
+.ab .hands .emoji{font-size:90px;margin-bottom:24px}
+.ab .hands h3{font-size:38px}
+.ab .takeaway{margin-top:30px;font-size:29px;line-height:1.4;color:var(--muted);background:#fff;border:1px solid var(--line);border-left:6px solid var(--gold);border-radius:14px;padding:22px 30px}
+.ab .takeaway b{color:var(--ink)}
+.ab .step-n{display:inline-flex;align-items:center;justify-content:center;min-width:46px;height:46px;padding:0 14px;border-radius:23px;background:var(--gold);color:#fff;font-weight:800;font-size:24px;margin-bottom:14px}
+.ab .chartbox{margin-top:16px}
+.ab .chartbox svg{width:100%;height:auto;display:block}
+.ab .chartbox.tall svg{max-height:440px}
+.ab .chart-note{font-size:21px;color:var(--soft);margin-top:4px;text-align:center}
+.ab svg .grid{stroke:#e5e5ea;stroke-width:1.5}
+.ab svg .ax{font:500 22px Inter,sans-serif;fill:#86868b}
+.ab svg .ct{font:700 24px Inter,sans-serif;fill:#1d1d1f}
+.ab svg .lab{font:700 26px Inter,sans-serif;fill:#1d1d1f}
+.ab svg .lab.red{fill:#C62A2F}
+.ab svg .bl{font:700 21px Inter,sans-serif;fill:#1d1d1f}
+.ab .bars{display:flex;align-items:flex-end;gap:70px;height:400px;margin-top:30px;padding-left:20px;justify-content:center}
+.ab .bar-group{display:flex;flex-direction:column;align-items:center;gap:16px}
+.ab .bar-pair{display:flex;align-items:flex-end;gap:14px;height:360px}
+.ab .bar{width:110px;border-radius:12px 12px 4px 4px;position:relative}
+.ab .bar span{position:absolute;top:-40px;left:50%;transform:translateX(-50%);font-size:23px;font-weight:700;white-space:nowrap}
+.ab .bar.put{background:#d2d2d7}
+.ab .bar.got{background:var(--gold)}
+.ab .bar-label{font-size:26px;font-weight:600}
+.ab .bars.sm .bar{width:62px}
+.ab .bars.sm .bar span{font-size:19px}
+.ab .card{min-width:0}
+.ab .legend{display:flex;gap:30px;font-size:22px;color:var(--muted);margin-top:8px;justify-content:center}
+.ab .legend i{display:inline-block;width:18px;height:18px;border-radius:5px;margin-right:8px;vertical-align:-2px}
+.ab ol.steps{list-style:none;counter-reset:s;margin-top:40px;display:grid;grid-template-columns:1fr 1fr;gap:26px}
+.ab ol.steps.three{grid-template-columns:1fr 1fr 1fr}
+.ab ol.steps li{counter-increment:s;background:var(--card);border:1px solid var(--line);border-radius:20px;padding:30px 34px 30px 104px;position:relative;font-size:26px;line-height:1.35;color:var(--muted)}
+.ab ol.steps li b{display:block;color:var(--ink);font-size:31px;margin-bottom:6px;line-height:1.2}
+.ab ol.steps li::before{content:counter(s);position:absolute;left:32px;top:28px;width:50px;height:50px;border-radius:50%;background:var(--gold);color:#fff;font-weight:800;font-size:26px;display:flex;align-items:center;justify-content:center}
+.ab .flow{display:flex;align-items:center;gap:10px;margin:18px 0 20px}
+.ab .fbox{flex:1;background:var(--bg);border-radius:14px;padding:18px 10px;text-align:center;font-weight:600;font-size:22px;line-height:1.25}
+.ab .fbox.gold{background:var(--gold);color:#fff}
+.ab .farrow{font-size:32px;color:var(--soft)}
+.ab .dca{display:flex;align-items:flex-end;gap:14px;height:170px;margin:44px 0 0}
+.ab .dca-col{flex:1;text-align:center}
+.ab .dca-price{background:#d2d2d7;border-radius:8px 8px 3px 3px;position:relative;margin:0 auto;width:100%}
+.ab .dca-price span{position:absolute;top:-30px;left:0;right:0;font-weight:700;font-size:20px}
+.ab .dca-units{background:var(--gold);color:#fff;font-weight:800;font-size:22px;border-radius:8px;padding:6px 0;margin-top:8px}
+.ab .dca-legend{display:flex;justify-content:space-between;font-size:18px;color:var(--soft);margin:8px 0 12px}
+.ab .mini{margin-top:18px;background:var(--bg);border-radius:12px;padding:14px 18px;font-size:23px;line-height:1.3}
+.ab .dots{display:flex;flex-wrap:wrap;gap:6px;margin:18px 0;min-height:70px;align-items:center}
+.ab .dots .d{display:inline-block;width:22px;height:22px;border-radius:50%;background:#d2d2d7}
+.ab .dots .d.bad{background:var(--red)}
+.ab .dots.one .d{width:70px;height:70px}
+.ab .crisis-row{display:flex;gap:20px;margin-top:14px}
+.ab .crisis-row div{flex:1;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px 20px;display:flex;flex-direction:column;gap:2px}
+.ab .crisis-row b{font-size:22px}
+.ab .crisis-row span{font-size:38px;font-weight:800}
+.ab .crisis-row em{font-style:normal;font-size:21px;color:var(--muted)}
+/* ajustes à linguagem única */
+.ab{--gold:var(--accent);--gold-soft:var(--accent-soft)}
+.ab .abs{position:absolute;inset:0;display:flex;flex-direction:column;padding:96px 110px 70px}
+.ab .abs.center{justify-content:center}
+.ab .logo,.ab .num{display:none}
+.ab h1,.ab h2,.ab .big{font-family:var(--display);letter-spacing:-.035em}
+.ab .kicker{font-size:21px;font-weight:600;text-transform:none;letter-spacing:0;color:var(--sub);border-bottom:0;padding:0;margin-bottom:14px}
+.ab .kicker.muted{color:var(--muted)}
+.ab .card{border:0;box-shadow:var(--shadow);border-radius:24px}
+.ab .card.gold{border:0;box-shadow:var(--shadow),inset 0 0 0 2px var(--accent)}
+.ab .takeaway{border:0;box-shadow:var(--shadow);border-left:6px solid var(--accent)}
+.ab ol.steps li{border:0;box-shadow:var(--shadow)}
+.ab .crisis-row div{border:0;box-shadow:var(--shadow)}
+.ab .step-n,.ab ol.steps li::before,.ab .fbox.gold,.ab .dca-units{color:var(--on-accent)}
+.ab .hl{text-decoration-color:var(--accent)}
+.ab .src{left:110px;bottom:30px}
+.ab .tile{margin:0 auto 24px}
+.ab .tile[data-ico=carrinho]{margin:0}
+.ab .tile[data-ico=carrinho] svg{width:130px;height:130px}
+.ab .card .big{font-size:88px}
+
+
+/* ---- revisão 9 nov: composição, letra para projetar, ícones num só estilo ---- */
+.slide { justify-content: center; padding-top: 140px; padding-bottom: 120px; }
+.ab .abs { justify-content: center; padding-top: 70px; padding-bottom: 60px; }
+.desc { font-size: 27px; } .ttl { font-size: 34px; } .lead { font-size: 36px; }
+.card { padding: 46px 50px; }
+.lin { font-size: 25px; padding: 14px 0; }
+table.t td { font-size: 32px; } table.t th { font-size: 20px; } table.t td .s { font-size: 21px; }
+.pil { font-size: 25px; }
+.leg { font-size: 24px; } .tick { font-size: 22px; } .nota-strip { font-size: 21px; } .linhav span { font-size: 22px; }
+.notif .tt { font-size: 30px; } .notif .bd { font-size: 25px; } .notif .meta { font-size: 19px; }
+.aloc { height: 22px; } .aloc-leg { font-size: 23px; }
+.colleg div { font-size: 26px; } .colleg small { font-size: 21px; }
+.camada { padding: 28px 36px; } .camada .k { font-size: 25px; } .camada .ttl { font-size: 32px; }
+#camadas { max-width: none !important; }
+.chip { font-size: 21px; }
+.tile { width: 88px; height: 88px; border-radius: 24px; } .tile svg { width: 44px; height: 44px; }
+.tile.s { width: 64px; height: 64px; border-radius: 18px; } .tile.s svg { width: 32px; height: 32px; }
+.tile { background: var(--accent-soft) !important; color: var(--accent-ink) !important; border: 0 !important; }
+.camada.base .tile { background: rgba(255,255,255,.35) !important; color: var(--on-accent) !important; }
+.secao .card { color: var(--text); }
+.slide.capa.secao[data-sec="Parte 2"] h1 { font-size: 92px; max-width: 900px; }
+.ponto { width: 30px; height: 30px; }
+.secao .ab .abs, .secao .ab { color: #F5F5F7; }
+.secao .ab .card { color: var(--text); }
+/* abertura: letra maior nos cartões (escala 1,2) */
+.ab .card p { font-size: 27px; } .ab .card h3 { font-size: 34px; } .ab .takeaway { font-size: 30px; }
+.ab ol.steps li { font-size: 27px; } .ab ol.steps li b { font-size: 32px; }
+.ab .hands { margin-top: 70px; } .ab .hands .card { padding: 80px 30px; }
+.ab .hands h3 { font-size: 46px; white-space: nowrap; }
+.ab .hands .card { display: flex; flex-direction: column; align-items: center; justify-content: flex-start; } .ab .hands p { font-size: 32px; }
+.ab .hands .tile { width: 140px; height: 140px; border-radius: 36px; margin-bottom: 34px; } .ab .hands .tile svg { width: 72px; height: 72px; }
+
+
+.telemoveis { position: relative; height: 820px; }
+.iphone { position: absolute; width: 360px; aspect-ratio: 585 / 1230; background: #1D1D1F; border-radius: 62px; padding: 13px;
+          box-shadow: 0 40px 80px rgba(0,0,0,.22), 0 0 0 2px #3A3A3C inset; }
+.iphone .ecra { width: 100%; height: 100%; border-radius: 50px; overflow: hidden; background: #fff; position: relative; padding-top: 44px; }
+.iphone .ecra img { width: 100%; display: block; }
+.iphone .ilha { position: absolute; top: 26px; left: 50%; transform: translateX(-50%); width: 112px; height: 32px; border-radius: 20px; background: #000; }
+.iphone.frente { right: 70px; top: 30px; z-index: 2; }
+.iphone.traseiro { right: 400px; top: 110px; transform: rotate(-9deg) scale(.86); opacity: .97; z-index: 1; }
+@media print { .iphone { box-shadow: none !important; } }
+
+.qr { border:3px dashed #D2D2D7; border-radius:20px; display:flex; align-items:center; justify-content:center; font-size:26px; font-weight:700; color:var(--muted) }
+.qr.ok { border:0 }
+:root{--accent:#FBC605;--accent-ink:#8A6A00;--accent-soft:#FFF6D6;--accent-tint:rgba(251,198,5,.14);--on-accent:#1D1D1F;--accent-2:#F2B800;--serie-a:#E5B000;--serie-b:#1D1D1F;--serie-b-tint:rgba(29,29,31,.06)}
+.azul,.kicker em,.secao .eyebrow{color:var(--accent-ink)!important}
+.chip{background:var(--accent-soft);color:var(--accent-ink)}
+.laranja{color:var(--serie-b)}
+.ab .card.gold{box-shadow:var(--shadow),inset 0 0 0 2px var(--accent)}
+.ab svg .lab.red{fill:var(--down)}
+
+#notas { position: fixed; left: 0; right: 0; bottom: 0; max-height: 34vh; overflow: auto; background: rgba(20,20,22,.94); color: #F5F5F7;
+         font: 15px/1.45 -apple-system, 'Helvetica Neue', Arial, sans-serif; padding: 14px 22px 18px; display: none; z-index: 60; }
+#notas .nt { font-weight: 700; color: #FBC605; margin-bottom: 6px; } #notas code { font-size: 12px; word-break: break-all; }
+#notas.on { display: block; }
+
+</style>
+<style id="f24">
+/* Fontes: as instaladas no Mac; se faltarem, a Inter que vem com o deck */
+@font-face{ font-family:'InterDeck'; src:url('../fonts/Inter.ttf') format('truetype'); font-weight:100 900; }
+:root{ --display:'Inter Tight','Inter','InterDeck',-apple-system,sans-serif; }
+body{ font-family:'Inter','InterDeck',-apple-system,BlinkMacSystemFont,sans-serif; }
+/* Ajustes de desenho que os JPG do deck F24 já tinham: ícones em cinzento, sem etiqueta/contador no topo */
+.topo .dir{display:none!important}
+.tile{background:#F2F2F4!important;color:#1D1D1F!important}
+.tile[data-ico=carrinho]{background:#fff!important}
+.tile[style*="dashed"]{background:transparent!important}
+html,body{background:var(--bg); overflow:hidden}
+#palco{ position:absolute; left:0; top:0; width:1920px; height:1080px; transform-origin:0 0; }
+.slide{ display:none; } .slide.ativo{ display:flex; }
+#naoaparece-h{ white-space:nowrap; max-width:none; }
+.tick{ white-space:nowrap; }
+.topo{ position:absolute; top:0; left:0; right:0; height:96px; }
+</style>
+</head><body>
+<div id="palco">
+
+<section data-p="64" class="slide">
+  <div class="kicker">Estar indexado</div>
+  <h2>São as 500 maiores, não as 500 melhores</h2>
+  <div class="grid mt" style="grid-template-columns: 1fr 600px; gap:56px; align-items:center">
+    <div class="card" style="padding:44px">
+      <div id="pontos500" style="display:grid; grid-template-columns: repeat(50, 1fr); gap:7px"></div>
+      <div class="leg" style="margin-top:28px"><span><i style="background:var(--accent)"></i>As que estão a fazer o melhor trabalho</span><span><i style="background:#D2D2D7"></i>Todas as outras</span></div>
+    </div>
+    <div>
+      <p class="lead" style="font-size:34px">No índice, o capital é distribuído <b>pelo tamanho da empresa</b>, não pela qualidade.</p>
+    </div>
+  </div>
+  <div class="rodape">Ilustração: os pontos não representam empresas concretas. <b>Conteúdo educativo.</b></div>
+</section>
+
+<section data-p="65" class="slide">
+  <div class="kicker">Lembram-se do perfil que escolheram no jogo?</div>
+  <h2>E se uma parte fosse para empresas individuais?</h2>
+  <div class="grid g3 mt" id="perfis"></div>
+  <p class="lead mt">Escolher ações: o <b>stock picking</b>. E a pergunta passa a ser: <b>quais?</b></p>
+  <div class="rodape">Percentagens dos perfis do jogo «Os teus 10K» (índice / ações escolhidas). Exercício educativo, não é uma recomendação de alocação.</div>
+</section>
+
+<section data-p="66" class="slide">
+  <div class="kicker">Como escolher empresas?</div>
+  <h2>Buy the rumor, sell the news</h2>
+  <div class="grid mt-s" style="grid-template-columns: 1fr 1fr; gap:22px 28px" id="notifs"></div>
+  <div class="rodape">Exemplos ilustrativos, não são notícias reais.</div>
+</section>
+
+<section data-p="67" class="slide">
+  <div class="kicker">É aqui que entra a <em>MoneyFlix</em></div>
+  <h2>MoneyFlix Pick, a análise estruturada dos negócios das empresas</h2>
+  <div class="grid g3 mt-s">
+    <div class="card"><div class="tile" data-ico="lupa"></div><div class="ttl" style="margin-top:28px">Estudamos</div><div class="desc">Analisamos o modelo de negócio, os fundamentais, os riscos e o contexto para poupares tempo.</div></div>
+    <div class="card"><div class="tile" data-ico="olho"></div><div class="ttl" style="margin-top:28px">Acompanhas</div><div class="desc">Acompanhas a evolução de cada empresa e a leitura do mercado sobre o que mexe com a tese, com os resultados e com o preço.</div></div>
+    <div class="card"><div class="tile" data-ico="bussola"></div><div class="ttl" style="margin-top:28px">Decides tu</div><div class="desc">As MF Picks servem como ponto de partida para a tua própria análise, nunca como ordem ou instrução de compra ou venda.</div></div>
+  </div>
+  <div class="card mt-s" style="display:flex; align-items:center; gap:40px; padding:30px 40px">
+    <div style="display:flex; gap:44px; flex-shrink:0">
+      <div><div class="num n-s" id="n-ativas"></div><div class="desc" style="margin-top:6px">Picks ativas</div></div>
+      <div><div class="num n-s cinza" id="n-ex"></div><div class="desc" style="margin-top:6px">retiradas</div></div>
+      <div><div class="num n-s cinza" id="n-setores">8</div><div class="desc" style="margin-top:6px">setores</div></div>
+    </div>
+    <div id="faixa-logos" style="display:flex; gap:12px; flex-wrap:nowrap; overflow:hidden; flex:1; justify-content:flex-start; mask-image:linear-gradient(90deg,#000 85%,transparent)"></div>
+  </div>
+  <div class="rodape">Fonte: moneyflix.com/discover. As Picks gratuitas continuam a sair. <b>Conteúdo educativo. As MF Picks não constituem recomendação de investimento.</b></div>
+</section>
+
+<section data-p="68" class="slide">
+  <div class="kicker">As Picks, setor a setor</div>
+  <h2>Em todos os setores há Picks que se destacaram</h2>
+  <div class="grid g4 mt-s" id="setores" style="gap:24px"></div>
+  <div class="rodape" id="rod-setores"></div>
+</section>
+
+<section data-p="69" class="slide secao">
+  <h1>Mas é assim tão simples?</h1>
+  <p class="lead" style="margin-top:36px">O histórico completo.</p>
+</section>
+
+<section data-p="70" class="slide">
+  <h2>Como ler os resultados</h2>
+  <div class="grid g3 mt">
+    <div class="card"><div class="desc" style="margin:0; font-weight:600">Metade das Picks ativas está acima de</div><div class="num n-xl azul" style="margin-top:24px" id="m-mediana"></div><div class="desc" style="margin-top:22px">desde o dia em que saiu cada Pick.</div></div>
+    <div class="card"><div class="desc" style="margin:0; font-weight:600">Picks ativas em ganho</div><div class="num n-l verde" style="margin-top:24px; white-space:nowrap" id="m-ganho"></div><div class="desc" style="margin-top:22px" id="m-media-d"></div></div>
+    <div class="card"><div class="desc" style="margin:0; font-weight:600">Média das Picks retiradas</div><div class="num n-xl vermelho" style="margin-top:24px" id="m-ex"></div><div class="desc" style="margin-top:22px" id="m-ex-d"></div></div>
+  </div>
+  <div class="rodape" id="rod-site"></div>
+</section>
+
+<section data-p="71" class="slide">
+  <div class="kicker" id="justa-eye"></div>
+  <h2>Comparação direta face ao S&amp;P 500</h2>
+  <div class="grid mt-s" style="grid-template-columns: 1fr 620px; align-items:stretch">
+    <div class="card" style="padding:44px 56px 32px">
+      <div class="cols" id="justa-col" style="height:440px"></div>
+      <div class="colleg" id="justa-leg"></div>
+    </div>
+    <div class="card" style="display:flex; flex-direction:column">
+      <div class="tile s" data-ico="balanca"></div>
+      <div class="ttl" style="margin-top:24px">Como fizemos a conta</div>
+      <div class="desc" id="justa-como"></div>
+      <div style="margin-top:auto">
+        <div class="lin"><span>Superaram</span><b id="justa-batem"></b></div>
+        <div class="lin"><span>Posições positivas</span><b id="justa-ganho"></b></div>
+      </div>
+    </div>
+  </div>
+  <div class="rodape" id="rod-justa"></div>
+</section>
+
+<section data-p="72" class="slide">
+  <div class="kicker">O que não aparece nos reels</div>
+  <h2 id="naoaparece-h"></h2>
+  <div id="strip"></div>
+  <div class="leg">
+    <span><i style="background:var(--accent)"></i>Bateu o S&amp;P 500 no mesmo período</span>
+    <span><i style="background:#C7C7CC"></i>Não bateu</span>
+    <span><i style="background:var(--bg); box-shadow: inset 0 0 0 3px var(--sub)"></i>Retirada da lista</span>
+    <span style="margin-left:auto"><span class="pil neu" id="semtop2" style="font-size:21px"></span></span>
+  </div>
+  <div class="rodape">Cada ponto é uma Pick: retorno com dividendos desde a data da Pick até ao último fecho (ou até sair da lista). Simulação MoneyFlix, Yahoo Finance, em dólares. <b>Rentabilidades passadas não garantem rentabilidades futuras.</b></div>
+</section>
+
+<section data-p="73" class="slide">
+  <div class="kicker">Picks por tipo de empresa</div>
+  <h2>Convicção ou pasta de dentes?</h2>
+  <div class="grid g2 mt-s">
+    <div class="card">
+      <div style="display:flex; gap:22px; align-items:center"><div class="tile" data-ico="foguete"></div><div><div class="ttl">Crescimento</div><div class="desc" style="margin:2px 0 0">Convicção: acreditamos no que estão a construir</div></div></div>
+      <div id="logos-cresc" style="display:flex; gap:10px; margin-top:26px"></div>
+      <div id="t-cresc" style="margin-top:22px"></div>
+    </div>
+    <div class="card">
+      <div style="display:flex; gap:22px; align-items:center"><div class="tile" data-ico="escudo"></div><div><div class="ttl">Defensivas</div><div class="desc" style="margin:2px 0 0">«Todos os dias preciso de pasta de dentes»</div></div></div>
+      <div id="logos-def" style="display:flex; gap:10px; margin-top:26px"></div>
+      <div id="t-def" style="margin-top:22px"></div>
+    </div>
+  </div>
+  <div class="rodape" id="rod-tipos"></div>
+</section>
+
+<section data-p="74" class="slide">
+  <h2>As Picks são apenas o ponto de partida</h2>
+  <div class="grid g3 mt-s">
+    <div class="card"><div class="tile" data-ico="grelha"></div><div class="num n-m cinza" style="margin-top:30px">1.248</div><div class="ttl" style="margin-top:12px">empresas só no MSCI World</div><div class="desc">Por onde começar?</div></div>
+    <div class="card"><div class="tile" data-ico="filtro"></div><div class="num n-m azul" style="margin-top:30px" id="n-ativas2"></div><div class="ttl" style="margin-top:12px">MF Picks</div><div class="desc">Um filtro para começar: empresas estudadas, em 8 setores.</div></div>
+    <div class="card"><div class="tile" data-ico="pessoa"></div><div class="num n-m laranja" style="margin-top:30px">Tu</div><div class="ttl" style="margin-top:12px">Os setores que conheces</div><div class="desc">Com o tempo, olhas para sítios novos, a começar pelo teu trabalho.</div></div>
+  </div>
+  <div class="grid mt-s" style="grid-template-columns: repeat(5, 1fr); gap:18px" id="profissoes"></div>
+  <div class="rodape">Fonte: ficha MSCI World Index, 30/10/2026. <b>Conteúdo educativo.</b></div>
+</section>
+
+<section data-p="75" class="slide">
+  <div class="kicker">Então, qual é o caminho?</div>
+  <h2>O que te deixa dormir à noite</h2>
+  <div style="display:flex; flex-direction:column; gap:14px; margin-top:44px; max-width:1360px" id="camadas"></div>
+  <p class="lead" style="margin-top:36px">O melhor portfólio é <b>o que consegues manter numa queda de 40%</b>.</p>
+  <div class="rodape">~10% ao ano: S&amp;P 500 1928–2025 (Damodaran, NYU Stern), em dólares, com dividendos. <b>Conteúdo educativo. Rentabilidades passadas não garantem rentabilidades futuras.</b></div>
+</section>
+
+</div>
+<script>
+window.DADOS = {"gerado": "2026-12-17 00:00:51", "fim_mes": "2026-11-30", "ultimo_fecho": "2026-12-16", "ativos": [{"t": "URTH", "nome": "MSCI World", "etf": "URTH · iShares MSCI World", "empresas": "1.248", "tipo": "amplo", "a5_usd": 0.10348516427487242, "a5_eur": 0.110661627681786, "a10_usd": 0.12594894640724497, "a10_eur": 0.12298131805312917, "ano2022": -0.17968303219829995, "queda_atual": -0.10604578723705504, "pico_data": "2026-08-13", "ultimo_fecho": "2026-12-16", "serie12m": [["2025-12-16", 100.0], ["2025-12-23", 101.64], ["2025-12-31", 100.86], ["2026-01-08", 102.2], ["2026-01-15", 102.75], ["2026-01-23", 102.54], ["2026-01-30", 102.95], ["2026-02-06", 103.28], ["2026-02-13", 102.83], ["2026-02-23", 102.88], ["2026-03-02", 103.25], ["2026-03-09", 101.23], ["2026-03-16", 99.92], ["2026-03-23", 98.02], ["2026-03-30", 94.98], ["2026-04-07", 99.07], ["2026-04-14", 104.24], ["2026-04-21", 104.94], ["2026-04-28", 105.56], ["2026-05-05", 106.97], ["2026-05-12", 108.89], ["2026-05-19", 108.02], ["2026-05-27", 110.71], ["2026-06-03", 111.11], ["2026-06-10", 107.19], ["2026-06-17", 109.85], ["2026-06-25", 108.92], ["2026-07-02", 110.76], ["2026-07-10", 111.84], ["2026-07-17", 110.35], ["2026-07-24", 109.79], ["2026-07-31", 111.15], ["2026-08-07", 115.03], ["2026-08-14", 115.44], ["2026-08-21", 114.27], ["2026-08-28", 114.46], ["2026-09-04", 114.68], ["2026-09-14", 113.03], ["2026-09-21", 114.61], ["2026-09-28", 113.23], ["2026-10-05", 113.98], ["2026-10-12", 114.19], ["2026-10-19", 112.94], ["2026-10-26", 112.71], ["2026-11-02", 111.58], ["2026-11-09", 111.94], ["2026-11-16", 109.78], ["2026-11-23", 106.71], ["2026-12-01", 109.32], ["2026-12-08", 107.99], ["2026-12-15", 102.65], ["2026-12-16", 103.34]]}, {"t": "SPY", "nome": "S&P 500", "etf": "SPY · SPDR S&P 500", "empresas": "~500", "tipo": "amplo", "a5_usd": 0.1145813684659387, "a5_eur": 0.12182999551030838, "a10_usd": 0.14562605355258929, "a10_eur": 0.14260656286379292, "a15_usd": 0.1449203485533288, "a15_eur": 0.1601152480908501, "a20_usd": 0.10612352881251463, "a20_eur": 0.11680814815965612, "ano2008": -0.3679498803080594, "ano2022": -0.18175362063962253, "queda_atual": -0.10645753325346141, "pico_data": "2026-10-06", "ultimo_fecho": "2026-12-16", "serie12m": [["2025-12-16", 100.0], ["2025-12-23", 101.64], ["2025-12-31", 100.75], ["2026-01-08", 101.87], ["2026-01-15", 102.27], ["2026-01-23", 101.83], ["2026-01-30", 102.23], ["2026-02-06", 102.03], ["2026-02-13", 100.72], ["2026-02-23", 100.82], ["2026-03-02", 101.41], ["2026-03-09", 100.21], ["2026-03-16", 98.84], ["2026-03-23", 97.09], ["2026-03-30", 93.62], ["2026-04-07", 97.66], ["2026-04-14", 102.88], ["2026-04-21", 104.3], ["2026-04-28", 105.43], ["2026-05-05", 107.22], ["2026-05-12", 109.36], ["2026-05-19", 108.7], ["2026-05-27", 111.17], ["2026-06-03", 111.73], ["2026-06-10", 107.47], ["2026-06-17", 109.77], ["2026-06-25", 109.06], ["2026-07-02", 110.62], ["2026-07-10", 112.13], ["2026-07-17", 110.4], ["2026-07-24", 109.75], ["2026-07-31", 110.95], ["2026-08-07", 114.85], ["2026-08-14", 115.31], ["2026-08-21", 113.73], ["2026-08-28", 114.27], ["2026-09-04", 114.39], ["2026-09-14", 113.01], ["2026-09-21", 115.17], ["2026-09-28", 113.99], ["2026-10-05", 115.37], ["2026-10-12", 115.85], ["2026-10-19", 114.12], ["2026-10-26", 113.96], ["2026-11-02", 111.98], ["2026-11-09", 112.07], ["2026-11-16", 110.17], ["2026-11-23", 107.54], ["2026-12-01", 110.04], ["2026-12-08", 107.85], ["2026-12-15", 102.52], ["2026-12-16", 103.65]]}, {"t": "QQQ", "nome": "Nasdaq 100", "etf": "QQQ · Invesco QQQ", "empresas": "~100", "tipo": "amplo", "a5_usd": 0.11481163831468111, "a5_eur": 0.12206176290808624, "a10_usd": 0.19610894187236427, "a10_eur": 0.19295639501680895, "a15_usd": 0.18816416121847013, "a15_eur": 0.2039329743822944, "a20_usd": 0.15381008993822598, "a20_eur": 0.1649553384468765, "ano2008": -0.41727186320118415, "ano2022": -0.3257699012110479, "queda_atual": -0.15891316506175468, "pico_data": "2026-10-06", "ultimo_fecho": "2026-12-16", "serie12m": [["2025-12-16", 100.0], ["2025-12-23", 101.82], ["2025-12-31", 100.55], ["2026-01-08", 101.56], ["2026-01-15", 101.77], ["2026-01-23", 101.92], ["2026-01-30", 101.79], ["2026-02-06", 99.79], ["2026-02-13", 98.52], ["2026-02-23", 98.44], ["2026-03-02", 99.53], ["2026-03-09", 99.48], ["2026-03-16", 98.27], ["2026-03-23", 96.36], ["2026-03-30", 91.49], ["2026-04-07", 96.46], ["2026-04-14", 103.02], ["2026-04-21", 105.59], ["2026-04-28", 107.76], ["2026-05-05", 111.7], ["2026-05-12", 115.9], ["2026-05-19", 114.97], ["2026-05-27", 119.54], ["2026-06-03", 121.96], ["2026-06-10", 113.68], ["2026-06-17", 118.41], ["2026-06-25", 117.53], ["2026-07-02", 116.91], ["2026-07-10", 119.03], ["2026-07-17", 114.08], ["2026-07-24", 112.26], ["2026-07-31", 112.87], ["2026-08-07", 118.62], ["2026-08-14", 119.94], ["2026-08-21", 117.05], ["2026-08-28", 117.54], ["2026-09-04", 117.95], ["2026-09-14", 116.35], ["2026-09-21", 121.77], ["2026-09-28", 120.96], ["2026-10-05", 124.19], ["2026-10-12", 122.52], ["2026-10-19", 117.98], ["2026-10-26", 116.97], ["2026-11-02", 111.86], ["2026-11-09", 111.57], ["2026-11-16", 108.68], ["2026-11-23", 106.92], ["2026-12-01", 110.04], ["2026-12-08", 106.71], ["2026-12-15", 102.9], ["2026-12-16", 104.94]]}, {"t": "DIA", "nome": "Dow Jones", "etf": "DIA · SPDR Dow Jones Industrial Average", "empresas": "30", "tipo": "amplo", "a5_usd": 0.09894554880168172, "a5_eur": 0.10609248903476454, "a10_usd": 0.12355426012214887, "a10_eur": 0.12059294336763204, "a15_usd": 0.12357515285815257, "a15_eur": 0.1384867679692885, "a20_usd": 0.09752474290240354, "a20_eur": 0.10812630212840668, "ano2008": -0.3213578026891374, "ano2022": -0.07015365656142725, "queda_atual": -0.1128120638876251, "pico_data": "2026-08-05", "ultimo_fecho": "2026-12-16", "serie12m": [["2025-12-16", 100.0], ["2025-12-23", 100.69], ["2025-12-31", 99.92], ["2026-01-08", 102.41], ["2026-01-15", 102.82], ["2026-01-23", 102.12], ["2026-01-30", 101.72], ["2026-02-06", 104.22], ["2026-02-13", 103.02], ["2026-02-23", 101.63], ["2026-03-02", 101.88], ["2026-03-09", 99.52], ["2026-03-16", 97.95], ["2026-03-23", 96.42], ["2026-03-30", 94.35], ["2026-04-07", 97.24], ["2026-04-14", 101.33], ["2026-04-21", 102.6], ["2026-04-28", 102.61], ["2026-05-05", 102.93], ["2026-05-12", 103.96], ["2026-05-19", 103.2], ["2026-05-27", 105.9], ["2026-06-03", 106.18], ["2026-06-10", 104.51], ["2026-06-17", 107.86], ["2026-06-25", 108.78], ["2026-07-02", 110.58], ["2026-07-10", 110.14], ["2026-07-17", 109.13], ["2026-07-24", 108.7], ["2026-07-31", 109.87], ["2026-08-07", 113.08], ["2026-08-14", 112.48], ["2026-08-21", 111.62], ["2026-08-28", 112.21], ["2026-09-04", 112.01], ["2026-09-14", 110.0], ["2026-09-21", 109.26], ["2026-09-28", 108.05], ["2026-10-05", 107.65], ["2026-10-12", 108.87], ["2026-10-19", 109.1], ["2026-10-26", 109.95], ["2026-11-02", 109.19], ["2026-11-09", 110.03], ["2026-11-16", 108.42], ["2026-11-23", 104.36], ["2026-12-01", 107.17], ["2026-12-08", 106.82], ["2026-12-15", 100.52], ["2026-12-16", 100.91]]}, {"t": "SOXX", "nome": "Semicondutores (SOXX)", "etf": "SOXX · iShares Semiconductor", "empresas": "30", "tipo": "concentrado", "a5_usd": 0.1949110008227306, "a5_eur": 0.20268204781959542, "a10_usd": 0.2757709669695967, "a10_eur": 0.27240845741086606, "a15_usd": 0.25124751686371516, "a15_eur": 0.2678535456930049, "a20_usd": 0.17223818057745754, "a20_eur": 0.18356143554618787, "ano2008": -0.5170983262534233, "ano2022": -0.35086102286014886, "queda_atual": -0.3718903552651006, "pico_data": "2026-06-22", "ultimo_fecho": "2026-12-16", "serie12m": [["2025-12-16", 100.0], ["2025-12-23", 102.96], ["2025-12-31", 101.67], ["2026-01-08", 107.89], ["2026-01-15", 113.85], ["2026-01-23", 116.38], ["2026-01-30", 116.91], ["2026-02-06", 117.66], ["2026-02-13", 119.74], ["2026-02-23", 120.47], ["2026-03-02", 118.86], ["2026-03-09", 113.56], ["2026-03-16", 114.05], ["2026-03-23", 113.71], ["2026-03-30", 104.65], ["2026-04-07", 117.48], ["2026-04-14", 135.55], ["2026-04-21", 142.12], ["2026-04-28", 148.2], ["2026-05-05", 163.07], ["2026-05-12", 174.31], ["2026-05-19", 167.81], ["2026-05-27", 190.52], ["2026-06-03", 207.99], ["2026-06-10", 182.93], ["2026-06-17", 202.7], ["2026-06-25", 211.3], ["2026-07-02", 191.4], ["2026-07-10", 196.48], ["2026-07-17", 176.36], ["2026-07-24", 178.12], ["2026-07-31", 170.64], ["2026-08-07", 183.61], ["2026-08-14", 186.03], ["2026-08-21", 175.77], ["2026-08-28", 171.9], ["2026-09-04", 175.7], ["2026-09-14", 168.11], ["2026-09-21", 189.17], ["2026-09-28", 189.66], ["2026-10-05", 199.37], ["2026-10-12", 184.27], ["2026-10-19", 169.75], ["2026-10-26", 166.34], ["2026-11-02", 153.42], ["2026-11-09", 148.9], ["2026-11-16", 143.28], ["2026-11-23", 142.27], ["2026-12-01", 146.97], ["2026-12-08", 132.86], ["2026-12-15", 130.47], ["2026-12-16", 139.05]]}, {"t": "SMH", "nome": "Semicondutores (SMH)", "etf": "SMH · VanEck Semiconductor", "empresas": "25", "tipo": "concentrado", "a5_usd": 0.24878652408940738, "a5_eur": 0.25690794799551275, "a10_usd": 0.3008745956489831, "a10_eur": 0.2974459212428162, "a15_usd": 0.2662480471012738, "a15_eur": 0.2830531566353982, "a20_usd": 0.18659463037935176, "a20_eur": 0.1980565617231107, "ano2008": -0.457485965261787, "ano2022": -0.33531753228371697, "queda_atual": -0.35373962730330366, "pico_data": "2026-06-22", "ultimo_fecho": "2026-12-16", "serie12m": [["2025-12-16", 100.0], ["2025-12-23", 103.51], ["2025-12-31", 102.65], ["2026-01-08", 108.02], ["2026-01-15", 112.99], ["2026-01-23", 114.04], ["2026-01-30", 115.0], ["2026-02-06", 114.48], ["2026-02-13", 116.21], ["2026-02-23", 117.68], ["2026-03-02", 115.83], ["2026-03-09", 112.4], ["2026-03-16", 112.28], ["2026-03-23", 111.55], ["2026-03-30", 103.33], ["2026-04-07", 113.98], ["2026-04-14", 128.83], ["2026-04-21", 132.44], ["2026-04-28", 140.01], ["2026-05-05", 148.98], ["2026-05-12", 159.97], ["2026-05-19", 155.04], ["2026-05-27", 169.73], ["2026-06-03", 181.82], ["2026-06-10", 162.72], ["2026-06-17", 177.85], ["2026-06-25", 181.53], ["2026-07-02", 168.82], ["2026-07-10", 174.16], ["2026-07-17", 158.62], ["2026-07-24", 159.95], ["2026-07-31", 154.06], ["2026-08-07", 166.08], ["2026-08-14", 167.54], ["2026-08-21", 159.73], ["2026-08-28", 157.65], ["2026-09-04", 161.61], ["2026-09-14", 154.34], ["2026-09-21", 169.88], ["2026-09-28", 171.02], ["2026-10-05", 180.68], ["2026-10-12", 168.45], ["2026-10-19", 156.32], ["2026-10-26", 154.37], ["2026-11-02", 144.88], ["2026-11-09", 138.92], ["2026-11-16", 131.65], ["2026-11-23", 131.16], ["2026-12-01", 133.14], ["2026-12-08", 120.54], ["2026-12-15", 116.74], ["2026-12-16", 123.21]]}], "picks": {"site_ativas": {"n": 61, "media": 0.6390081967213115, "mediana": 0.1999, "em_ganho": 43, "pior": -0.5583, "melhor": 9.2306}, "site_ex": {"n": 16, "media": -0.33365, "mediana": -0.36945, "em_ganho": 2, "pior": -0.8673, "melhor": 0.3063}, "seguir": {"n": 77, "retiradas": 16, "picks": 0.5230886051712018, "sp500": 0.22966801854680718, "batem": 39, "em_ganho": 52, "tir_picks": 0.25791261759780315, "tir_sp500": 0.1253896387649257, "sem_top2": {"picks": 0.3005310110821313, "sp500": 0.22099083252867713, "tirados": ["APP", "CLS"]}, "desde": "2023-11-20", "ate": "2026-12-16"}, "setores": [{"n": 10, "media": 1.89297, "mediana": 0.42145, "em_ganho": 6, "pior": -0.4103, "melhor": 9.2306, "id": "tecnologia", "nome": "Tecnologia", "emoji": "💻", "melhor_t": "APP", "pior_t": "KLIC", "top": [["APP", 9.2306], ["CLS", 6.3109], ["MU", 2.4094]], "melhor_logo": true, "pior_logo": true}, {"n": 10, "media": 0.041, "mediana": 0.07975, "em_ganho": 7, "pior": -0.4977, "melhor": 0.454, "id": "financeiro", "nome": "Bancos e seguros", "emoji": "🏦", "melhor_t": "WFC", "pior_t": "FOUR", "top": [["WFC", 0.454], ["JPM", 0.2838], ["MFC", 0.2071]], "melhor_logo": true, "pior_logo": true}, {"n": 10, "media": 0.44117, "mediana": -0.010450000000000001, "em_ganho": 5, "pior": -0.5583, "melhor": 2.6902, "id": "industria", "nome": "Indústria e defesa", "emoji": "🏭", "melhor_t": "AGX", "pior_t": "CYD", "top": [["AGX", 2.6902], ["RYCEY", 1.9299], ["AER", 0.7806]], "melhor_logo": true, "pior_logo": true}, {"n": 8, "media": 0.50445, "mediana": 0.38775000000000004, "em_ganho": 7, "pior": -0.2078, "melhor": 1.8657, "id": "energia", "nome": "Energia", "emoji": "⚡", "melhor_t": "GEV", "pior_t": "PARR", "top": [["GEV", 1.8657], ["EQNR", 0.7967], ["PR", 0.5125]], "melhor_logo": true, "pior_logo": true}, {"n": 8, "media": 0.1055125, "mediana": 0.09230000000000001, "em_ganho": 5, "pior": -0.2488, "melhor": 0.5123, "id": "imobiliario", "nome": "Imobiliário", "emoji": "🏢", "melhor_t": "HST", "pior_t": "VICI", "top": [["HST", 0.5123], ["CTRE", 0.2715], ["ADC", 0.1867]], "melhor_logo": true, "pior_logo": true}, {"n": 6, "media": 0.47341666666666665, "mediana": 0.2631, "em_ganho": 5, "pior": -0.2483, "melhor": 1.4477, "id": "saude", "nome": "Saúde", "emoji": "🩺", "melhor_t": "CAH", "pior_t": "TMDX", "top": [["CAH", 1.4477], ["THC", 1.05], ["VRTX", 0.3783]], "melhor_logo": true, "pior_logo": true}, {"n": 5, "media": 0.65312, "mediana": 0.2695, "em_ganho": 4, "pior": -0.2642, "melhor": 1.6228, "id": "materias", "nome": "Matérias-primas", "emoji": "⛏️", "melhor_t": "AEM", "pior_t": "CSTM", "top": [["AEM", 1.6228], ["CRS", 1.3832], ["SSRM", 0.2695]], "melhor_logo": true, "pior_logo": true}, {"n": 4, "media": 1.060575, "mediana": 0.9696, "em_ganho": 4, "pior": 0.4516, "melhor": 1.8515, "id": "consumo", "nome": "Consumo", "emoji": "🛒", "melhor_t": "GCT", "pior_t": "MO", "top": [["GCT", 1.8515], ["AMZN", 1.0062], ["BTI", 0.933]], "melhor_logo": true, "pior_logo": true}], "tipos": {"crescimento": {"n": 14, "media": 1.6996285714285715, "mediana": 0.8036, "em_ganho": 9, "pior": -0.4977, "melhor": 9.2306, "vol": 0.6385713631099712, "queda12m": -0.4432479581383541, "exemplos": ["ACMR", "AGX", "AMZN", "APH", "APP", "CLS", "FOUR", "GCT", "GEV", "GOOGL", "TDG", "TMDX", "VRT", "VRTX"]}, "ciclica": {"n": 26, "media": 0.3729153846153846, "mediana": 0.22710000000000002, "em_ganho": 17, "pior": -0.5583, "melhor": 2.4094, "vol": 0.4597692732233895, "queda12m": -0.3235295965468419, "exemplos": ["AEM", "AER", "AXP", "BAC", "CRS", "CSTM", "CVX", "CYD", "ENVA", "EQNR", "HCC", "HST", "JPM", "KLIC", "MTZ", "MU", "PARR", "PLAB", "POWL", "PR", "RYCEY", "SSRM", "TOU", "TT", "TTMI", "WFC"]}, "defensiva": {"n": 21, "media": 0.2613761904761905, "mediana": 0.1479, "em_ganho": 17, "pior": -0.2488, "melhor": 1.4477, "vol": 0.25477461187343003, "queda12m": -0.19619579378444696, "exemplos": ["ADC", "ALL", "BIP", "BTI", "BTSG", "CAH", "CME", "CTO", "CTRE", "ECPG", "EPD", "GTY", "LHX", "MFC", "MO", "PFE", "PINE", "ROP", "THC", "VICI", "WPC"]}, "sp500": {"vol": 0.15477134742251186, "queda12m": -0.1161868544211806}}, "pontos": [{"t": "VRT", "v": -0.10619289248370023, "ativa": true, "sp": -0.05804744481089674}, {"t": "ROP", "v": -0.06556861015484883, "ativa": true, "sp": -0.053230636596308556}, {"t": "ECPG", "v": -0.04238785941835166, "ativa": true, "sp": -0.08791349569071405}, {"t": "CME", "v": 0.049071864607190596, "ativa": true, "sp": -0.08791349569071405}, {"t": "ALL", "v": -0.008171843436512782, "ativa": true, "sp": -0.08791349569071405}, {"t": "ENVA", "v": -0.38289569038517646, "ativa": true, "sp": -0.09679589124764698}, {"t": "PARR", "v": -0.302525950241892, "ativa": true, "sp": -0.05906953353592237}, {"t": "KLIC", "v": -0.4359517350071356, "ativa": true, "sp": -0.0662705382918638}, {"t": "BTSG", "v": 0.12367372550090994, "ativa": true, "sp": -0.06783119503831536}, {"t": "CSTM", "v": -0.3256578862749637, "ativa": true, "sp": 0.019788181809972327}, {"t": "MFC", "v": 0.13373801209105562, "ativa": true, "sp": 0.012172455814214445}, {"t": "CYD", "v": -0.5772257781039147, "ativa": true, "sp": 0.008883182614872087}, {"t": "BAC", "v": -0.1802658931613197, "ativa": true, "sp": 0.024469391232444515}, {"t": "SSRM", "v": 0.06203230060279852, "ativa": true, "sp": 0.029737068476746398}, {"t": "HST", "v": 0.5695149108948256, "ativa": true, "sp": 0.05910765173321919}, {"t": "MU", "v": 2.96630377268339, "ativa": true, "sp": 0.05910765173321919}, {"t": "TTMI", "v": 0.09771067533052702, "ativa": true, "sp": 0.051463894480823225}, {"t": "FOUR", "v": -0.5663848009762696, "ativa": true, "sp": 0.08702771492646666}, {"t": "VRTX", "v": 0.3023455319075652, "ativa": true, "sp": 0.08702771492646666}, {"t": "TMDX", "v": -0.22544437914767657, "ativa": true, "sp": 0.08736275595499587}, {"t": "VICI", "v": -0.24436572143752355, "ativa": true, "sp": 0.12836442528286462}, {"t": "CVX", "v": 0.41457570943468336, "ativa": true, "sp": 0.1532048673994404}, {"t": "MTZ", "v": 0.030840477310049907, "ativa": true, "sp": 0.17572496560152695}, {"t": "CTRE", "v": 0.32470028481988344, "ativa": true, "sp": 0.17572496560152695}, {"t": "APH", "v": 0.6073948549989967, "ativa": true, "sp": 0.19331830088089674}, {"t": "TT", "v": -0.08550629647478158, "ativa": true, "sp": 0.19938550762920726}, {"t": "JPM", "v": 0.15288256063107797, "ativa": true, "sp": 0.2137017347334127}, {"t": "EQNR", "v": 0.6498461332785372, "ativa": true, "sp": 0.1985525386215805}, {"t": "AXP", "v": 0.09408493352959812, "ativa": true, "sp": 0.26720768546974205}, {"t": "GEV", "v": 1.8511570420613257, "ativa": true, "sp": 0.2662354300553844}, {"t": "TDG", "v": -0.01124897419682691, "ativa": true, "sp": 0.2662354300553844}, {"t": "AMZN", "v": 0.28657346522060334, "ativa": true, "sp": 0.2662354300553844}, {"t": "GOOGL", "v": 0.6124655228023783, "ativa": true, "sp": 0.2662354300553844}, {"t": "PR", "v": 0.36811562041388823, "ativa": true, "sp": 0.19226387326279437}, {"t": "CTO", "v": 0.11724964124436732, "ativa": true, "sp": 0.20673596415803153}, {"t": "PINE", "v": 0.10220741504156305, "ativa": true, "sp": 0.20673596415803153}, {"t": "GTY", "v": 0.039448113223374826, "ativa": true, "sp": 0.20673596415803153}, {"t": "AER", "v": 0.8146511847678144, "ativa": true, "sp": 0.2109417185854039}, {"t": "TOU", "v": 0.060305312516131915, "ativa": true, "sp": 0.22310736251154273}, {"t": "POWL", "v": 1.2078511796092095, "ativa": true, "sp": 0.2502243794215462}, {"t": "MO", "v": 0.6354547526745615, "ativa": true, "sp": 0.27948384143930305}, {"t": "AEM", "v": 1.2849893108775476, "ativa": true, "sp": 0.31140303423700777}, {"t": "LHX", "v": 0.14432872734800384, "ativa": true, "sp": 0.2722380211676745}, {"t": "AGX", "v": 3.326669882010073, "ativa": true, "sp": 0.2722380211676745}, {"t": "CRS", "v": 1.677311526340994, "ativa": true, "sp": 0.2722380211676745}, {"t": "WFC", "v": 0.3615470796331648, "ativa": true, "sp": 0.2722380211676745}, {"t": "BTI", "v": 1.1276771457669428, "ativa": true, "sp": 0.31024589937948477}, {"t": "WPC", "v": 0.3577603329835639, "ativa": true, "sp": 0.31000647209047383}, {"t": "THC", "v": 1.103082881708271, "ativa": true, "sp": 0.31000647209047383}, {"t": "RYCEY", "v": 2.1156917049862605, "ativa": true, "sp": 0.31000647209047383}, {"t": "ADC", "v": 0.3152299202728912, "ativa": true, "sp": 0.3590164227423347}, {"t": "PFE", "v": 0.0617560989246273, "ativa": true, "sp": 0.35275796902504886}, {"t": "ACMR", "v": 0.6482434005656017, "ativa": true, "sp": 0.35211971210030835}, {"t": "BIP", "v": 0.7160393194471746, "ativa": true, "sp": 0.37587038951253837}, {"t": "GCT", "v": 0.7215507339354383, "ativa": true, "sp": 0.37782789427770114}, {"t": "HCC", "v": 0.21728301331796973, "ativa": true, "sp": 0.4342123305908563}, {"t": "EPD", "v": 0.47484091121010463, "ativa": true, "sp": 0.3940414093923721}, {"t": "CAH", "v": 1.435092716249276, "ativa": true, "sp": 0.40334073613819665}, {"t": "PLAB", "v": -0.38212679885370915, "ativa": true, "sp": 0.4472409694644508}, {"t": "APP", "v": 10.557761876319603, "ativa": true, "sp": 0.5210652196946606}, {"t": "CLS", "v": 7.180234890703089, "ativa": true, "sp": 0.589059768758722}, {"t": "SILA", "v": 0.2577, "ativa": false, "sp": 0.3717595424282085}, {"t": "PAX", "v": 0.07528498897140135, "ativa": false, "sp": 0.37417819027651933}, {"t": "GRBK", "v": -0.12121210426243034, "ativa": false, "sp": 0.3717595424282085}, {"t": "NVO", "v": -0.30113615039219865, "ativa": false, "sp": 0.2371039039441578}, {"t": "CMCSA", "v": -0.25541896876218995, "ativa": false, "sp": 0.7065666202972181}, {"t": "VISN", "v": 0.4641715463233409, "ativa": false, "sp": 0.20348884901775754}, {"t": "NLCP", "v": 0.03749944450989173, "ativa": false, "sp": 0.41322845835269106}, {"t": "WES", "v": 0.4167416578465788, "ativa": false, "sp": 0.39591314527413846}, {"t": "BNTX", "v": 0.031136634657628726, "ativa": false, "sp": 0.3717595424282085}, {"t": "OPFI", "v": -0.25648141638758215, "ativa": false, "sp": 0.3517570446902767}, {"t": "BZH", "v": 0.3063, "ativa": false, "sp": 0.17008520156091356}, {"t": "ASPN", "v": -0.8863636378340852, "ativa": false, "sp": 0.2792769635501282}, {"t": "VTS", "v": -0.17179849312524442, "ativa": false, "sp": 0.1664207200985195}, {"t": "ARE", "v": -0.6049634972707691, "ativa": false, "sp": 0.4260404241104565}, {"t": "CELH", "v": -0.4013213470540946, "ativa": false, "sp": 0.6693430874495792}, {"t": "ALAR", "v": -0.8716814190800481, "ativa": false, "sp": 0.5210652196946606}], "sem_dados": ["SILA", "BZH"], "catalogo": "2026-12-17"}, "cenarios": {"150": {"7": {"bolso": 13600, "7": 17677, "10": 19795, "15": 23915}, "10": {"bolso": 19000, "7": 27625, "10": 32573, "15": 43041}, "15": {"bolso": 28000, "7": 49425, "10": 63944, "15": 99521}, "30": {"bolso": 55000, "7": 183030, "10": 326876, "15": 901196}}, "300": {"7": {"bolso": 26200, "7": 33748, "10": 37641, "15": 45170}, "10": {"bolso": 37000, "7": 53283, "10": 62553, "15": 82037}, "15": {"bolso": 55000, "7": 96090, "10": 123710, "15": 190906}, "30": {"bolso": 109000, "7": 358448, "10": 636302, "15": 1736179}}}};
+window.LOGOS_OK = ["ACMR", "ADC", "AEM", "AER", "AGX", "ALAR", "ALL", "AMZN", "APH", "APP", "ARE", "ASPN", "AXP", "BAC", "BIP", "BNTX", "BTI", "BTSG", "BZH", "CAH", "CELH", "CLS", "CMCSA", "CME", "CRS", "CSTM", "CTO", "CTRE", "CVX", "CYD", "ECPG", "ENVA", "EPD", "EQNR", "FOUR", "GCT", "GEV", "GOOGL", "GRBK", "GTY", "HCC", "HST", "JPM", "KLIC", "LHX", "MFC", "MO", "MTZ", "MU", "NLCP", "NVO", "OPFI", "PARR", "PAX", "PFE", "PINE", "PLAB", "POWL", "PR", "ROP", "RYCEY", "SILA", "SSRM", "TDG", "THC", "TMDX", "TOU", "TT", "TTMI", "VICI", "VRT", "VRTX", "VTS", "WES", "WFC", "WPC"];
+</script>
+<script>
+// Desenha os slides das Picks (s64–s75 do deck F24) a partir de window.DADOS.
+// Origem: o deck de Lisboa v4 (9/11), com as notas do Daniel de 16/12 já aplicadas aos textos.
+// Mostra um só slide, o do #NN do endereço (ex.: picks.html#68); sem número, mostra todos em sequência (para rever).
+const D = window.DADOS;
+// Picks que o site mostra mas não entram nas contas (Premium com ticker bloqueado). Pôr '' quando deixar de ser preciso.
+const NOTA_PREMIUM = 'Não inclui 3 Picks Premium de 04/11/2026, de ticker reservado. ';
+const $ = id => document.getElementById(id);
+const P = (d) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${d}</svg>`;
+const ICO = {
+  grafico: P('<path d="M3 3v18h18"/><path d="M7 15l4-4 3 3 5-6"/>'),
+  globo: P('<circle cx="12" cy="12" r="9"/><path d="M3 12h18"/><path d="M12 3a14 14 0 010 18M12 3a14 14 0 000 18"/>'),
+  chip: P('<rect x="7" y="7" width="10" height="10" rx="2"/><path d="M10 3v4M14 3v4M10 17v4M14 17v4M3 10h4M3 14h4M17 10h4M17 14h4"/>'),
+  banco: P('<path d="M3 10l9-6 9 6"/><path d="M5 10v8M9.5 10v8M14.5 10v8M19 10v8"/><path d="M3 21h18"/>'),
+  saude: P('<path d="M12 20s-7-4.4-7-10a4 4 0 017-2.6A4 4 0 0119 10c0 5.6-7 10-7 10z"/><path d="M8 12h2l1.2-2 1.6 4 1.2-2h2"/>'),
+  raio: P('<path d="M13 2L4 14h7l-1 8 9-12h-7l1-8z"/>'),
+  predio: P('<rect x="5" y="3" width="14" height="18" rx="1.5"/><path d="M9 7h1M14 7h1M9 11h1M14 11h1M9 15h1M14 15h1M10 21v-3h4v3"/>'),
+  fabrica: P('<path d="M3 21V10l5 3V10l5 3V6l8 4v11z"/><path d="M3 21h18"/><path d="M8 17h2M14 17h2"/>'),
+  minerio: P('<path d="M6 3h12l3 6-9 12L3 9z"/><path d="M3 9h18M9 3l3 6 3-6M12 9v12"/>'),
+  saco: P('<path d="M5 8h14l-1 13H6z"/><path d="M9 8V6a3 3 0 016 0v2"/>'),
+  lupa: P('<circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.3-4.3"/>'),
+  olho: P('<path d="M2.5 12s3.5-7 9.5-7 9.5 7 9.5 7-3.5 7-9.5 7-9.5-7-9.5-7z"/><circle cx="12" cy="12" r="3"/>'),
+  bussola: P('<circle cx="12" cy="12" r="9"/><path d="M15.5 8.5l-2 5-5 2 2-5z"/>'),
+  balanca: P('<path d="M12 3v18M7 21h10M5 7h14"/><path d="M5 7l-3 6a3 3 0 006 0zM19 7l-3 6a3 3 0 006 0z"/>'),
+  foguete: P('<path d="M5 15c-1.5 1.5-2 5-2 5s3.5-.5 5-2"/><path d="M9 15l-3-3c1-4 5-9 13-9 0 8-5 12-9 13z"/><circle cx="15" cy="9" r="1.5"/>'),
+  escudo: P('<path d="M12 3l7 3v6c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V6z"/><path d="M9 12l2 2 4-4"/>'),
+  grelha: P('<rect x="4" y="4" width="6" height="6" rx="1.2"/><rect x="14" y="4" width="6" height="6" rx="1.2"/><rect x="4" y="14" width="6" height="6" rx="1.2"/><rect x="14" y="14" width="6" height="6" rx="1.2"/>'),
+  filtro: P('<path d="M3 5h18l-7 8v6l-4 2v-8z"/>'),
+  pessoa: P('<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0116 0"/>'),
+  camadas: P('<path d="M12 3l9 5-9 5-9-5z"/><path d="M3 13l9 5 9-5"/>'),
+  noticia: P('<rect x="3" y="5" width="15" height="15" rx="2"/><path d="M18 9h3v9a2 2 0 01-2 2"/><path d="M7 9h7M7 13h7M7 17h4"/>'),
+  alerta: P('<path d="M12 3l9.5 17h-19z"/><path d="M12 10v4M12 17.5v.01"/>'),
+  balao: P('<path d="M4 5h16v11H9l-5 4z"/>'),
+  doc: P('<path d="M6 3h9l4 4v14H6z"/><path d="M14 3v5h5M9 12h7M9 16h7"/>'),
+  euro: P('<path d="M17 6.5A7 7 0 0010 18M17 17.5A7 7 0 016 12"/><path d="M4 10h9M4 14h9"/>'),
+  pessoas: P('<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0113 0"/><path d="M16 4.5a3.5 3.5 0 010 7M18 14a6.5 6.5 0 013.5 6"/>'),
+  capacete: P('<path d="M4 17h16v2H4z"/><path d="M5 17a7 7 0 0114 0"/><path d="M10 10V7h4v3"/>'),
+};
+document.querySelectorAll('[data-ico]').forEach(el => el.innerHTML = ICO[el.dataset.ico] || '');
+
+// ---------- formatação ----------
+const milhar = s => s.replace(/^(\d+)(\d{3})/, '$1.$2');
+const pctS = (x, d = 0) => milhar(Math.abs(x * 100).toFixed(d).replace('.', ',')) + '%';
+const pct = (x, d = 0) => (x >= 0 ? '+' : '−') + pctS(x, d);
+const dataPT = s => { const [y, m, d] = s.split('-'); return `${d}/${m}/${y}`; };
+const pil = (x, forte = false, d = 0) => `<span class="pil ${x >= 0 ? 'up' : 'down'} ${forte ? 'forte' : ''}"><span class="tri">${x >= 0 ? '▲' : '▼'}</span>${pctS(x, d)}</span>`;
+const LOGOS_OK = new Set(window.LOGOS_OK || []);
+const logo = (t, cls = '') => LOGOS_OK.has(t)
+  ? `<img class="logo ${cls}" src="logos/${t}.png" alt="${t}" onerror="this.style.visibility='hidden'">`
+  : `<span class="logo ${cls}" style="display:inline-flex;align-items:center;justify-content:center;font-size:12px;font-weight:800;color:var(--sub)">${t.slice(0, 4)}</span>`;
+
+// ---------- 64 · 500 pontos (ilustração) ----------
+(function () {
+  const dest = new Set([3, 17, 42, 66, 91, 118, 140, 163, 201, 230, 257, 288, 312, 349, 377, 402, 433, 461, 488, 25, 199, 310]);
+  let h = '';
+  for (let i = 0; i < 500; i++) h += `<i style="display:block; aspect-ratio:1; border-radius:50%; background:${dest.has(i) ? 'var(--accent)' : '#E1E1E6'}"></i>`;
+  $('pontos500').innerHTML = h;
+})();
+
+// ---------- 65 · perfis (nomes como o Daniel escreveu) ----------
+$('perfis').innerHTML = [['Índice', 100, 0, 'O mercado: as melhores e todas as outras.', 'var(--accent)', 'grafico'],
+  ['Índice + ações individuais', 70, 30, 'A base no índice e uma parte em empresas que estudaste.', '#5E5CE6', 'camadas'],
+  ['Ações individuais', 35, 65, 'A maior parte em empresas escolhidas. Mais convicção, maior volatilidade.', 'var(--serie-b)', 'foguete']]
+  .map(([n, a, b, d, c, ic]) => `<div class="card"><div class="tile">${ICO[ic]}</div>
+    <div class="ttl" style="margin-top:28px">${n}</div><div class="desc">${d}</div>
+    <div class="aloc">${a ? `<span style="flex:${a}; background:var(--accent)"></span>` : ''}${b ? `<span style="flex:${b}; background:var(--serie-b)"></span>` : ''}</div>
+    <div class="aloc-leg"><span>Índice <b style="color:var(--text)">${a}%</b></span><span>${b ? `Individuais <b style="color:var(--text)">${b}%</b>` : ''}</span></div></div>`).join('');
+
+// ---------- 66 · o ruído (notificações) ----------
+$('notifs').innerHTML = [
+  ['noticia', 'Resultados · agora', 'Lucros acima do esperado', 'E a ação cai 8% no dia. Ninguém percebe porquê.'],
+  ['alerta', 'Short report · há 12 min', '«A empresa esconde dívida»', 'Um fundo aposta na queda e publica 80 páginas.'],
+  ['balao', 'Redes sociais · há 1 h', '«Esta vai multiplicar por 10»', '2,4 mil gostos. Zero explicações.'],
+  ['euro', 'Mercados · há 2 h', 'Banco central mantém os juros', 'O mercado esperava outra coisa. Tudo vermelho.'],
+  ['doc', 'Relatório anual · ontem', '214 páginas para ler', 'Riscos, contas, notas de rodapé, letras pequenas.'],
+  ['pessoas', 'Família · ontem', 'O cunhado: «Já compraste aquela?»', 'Ele comprou. Diz que está a correr muito bem.'],
+].map(([ic, meta, t, b], i) => `<div class="notif" style="${i % 2 ? 'margin-left:40px; margin-right:-40px' : ''}"><div class="tile s">${ICO[ic]}</div>
+   <div style="flex:1"><div class="meta"><span>${meta.split(' · ')[0]}</span><span style="text-transform:none; letter-spacing:0; font-weight:500">${meta.split(' · ')[1]}</span></div>
+   <div class="tt">${t}</div><div class="bd">${b}</div></div></div>`).join('');
+
+// ---------- 74 · profissões ----------
+$('profissoes').innerHTML = [['saude', 'Enfermeira', 'Saúde'], ['capacete', 'Engenheiro civil', 'Indústria'],
+  ['banco', 'Bancária', 'Bancos e seguros'], ['raio', 'Eletricista', 'Energia'], ['saco', 'Lojista', 'Consumo']]
+  .map(([ic, p, s]) => `<div class="card" style="padding:24px 26px; display:flex; gap:18px; align-items:center"><div class="tile s">${ICO[ic]}</div>
+     <div><div style="font-size:22px; font-weight:700">${p}</div><div style="font-size:19px; color:var(--sub); margin-top:2px">→ ${s}</div></div></div>`).join('');
+
+// ---------- 75 · camadas ----------
+$('camadas').innerHTML = [['grafico', 'ETFs de índice: a base do carrinho', 'o mercado inteiro, ~10% ao ano em décadas', 1],
+  ['grelha', 'Diversificação', 'nenhuma empresa pode estragar o plano'], ['camadas', 'Setores', 'uns para crescer, outros para proteger'],
+  ['globo', 'Geografias', 'não só os Estados Unidos'], ['predio', 'Grandes e pequenas empresas', 'big caps e small caps']]
+  .map(([ic, t, k, base]) => `<div class="camada ${base ? 'base' : ''}"><div class="tile s">${ICO[ic]}</div>
+     <div class="ttl">${t}</div><div class="k">${k}</div></div>`).join('');
+
+// ---------- dados das Picks ----------
+const SET = { tecnologia: 'chip', financeiro: 'banco', saude: 'saude', energia: 'raio', imobiliario: 'predio', industria: 'fabrica', materias: 'minerio', consumo: 'saco' };
+{
+  const Pk = D.picks, S = Pk.seguir, fim = dataPT(D.ultimo_fecho);
+  const fonteSite = `moneyflix.com/discover (preços de ${fim})`;
+  $('n-ativas').textContent = Pk.site_ativas.n; $('n-ex').textContent = Pk.site_ex.n; $('n-ativas2').textContent = Pk.site_ativas.n;
+  $('n-setores').textContent = Pk.setores.length;
+  $('faixa-logos').innerHTML = Pk.pontos.filter(p => p.ativa && LOGOS_OK.has(p.t)).slice(0, 18).map(p => logo(p.t, 'l')).join('');
+
+  // 68 · setores: mediana e as 2 melhores de cada setor
+  $('setores').innerHTML = Pk.setores.map(s => `<div class="card" style="padding:28px 30px 20px">
+      <div style="display:flex; justify-content:space-between; align-items:flex-start"><div class="tile s">${ICO[SET[s.id] || 'grelha']}</div>${pil(s.mediana)}</div>
+      <div style="font-size:25px; font-weight:700; margin-top:18px">${s.nome}</div>
+      <div style="font-size:18px; color:var(--muted); margin:2px 0 12px">${s.n} Picks · ${s.em_ganho} em ganho · mediana</div>
+      ${(s.top || []).slice(0, 2).map(([t, v]) => `<div class="lin"><span class="emp" style="color:var(--text)">${logo(t)}${t}</span><b class="${v >= 0 ? 'verde' : 'vermelho'}">${pct(v)}</b></div>`).join('')}</div>`).join('');
+  $('rod-setores').innerHTML = `${NOTA_PREMIUM}Picks ativas. Pílula = mediana do setor; em baixo, as 2 Picks do setor com maior retorno desde a Pick. Retorno desde a data de cada Pick, só preço, em dólares, como no site. Fonte: ${fonteSite}. <b>Rentabilidades passadas não garantem rentabilidades futuras.</b>`;
+
+  // 70 · como ler os resultados
+  $('m-mediana').textContent = pct(Pk.site_ativas.mediana); $('m-ex').textContent = pct(Pk.site_ex.media);
+  $('m-ganho').textContent = `${Pk.site_ativas.em_ganho} de ${Pk.site_ativas.n}`;
+  $('m-media-d').textContent = `Média de todas: ${pct(Pk.site_ativas.media)}, com algumas que multiplicaram várias vezes.`;
+  $('m-ex-d').textContent = `As ${Pk.site_ex.n} que saíram da lista, medidas até hoje. Também contam.`;
+  $('rod-site').innerHTML = `${NOTA_PREMIUM}Desde a data de cada Pick até ${fim}, só preço, em dólares. Fonte: ${fonteSite}; Ex-Picks com preços do Yahoo Finance. <b>Rentabilidades passadas não garantem rentabilidades futuras.</b>`;
+
+  // 71 · comparação direta face ao S&P 500
+  $('justa-eye').innerHTML = `E se tivesses seguido todas? <em>${S.n} empresas, 1.000 em cada</em>`;
+  const inv = S.n * 1000;
+  const it = [['Investido', `${S.n} × 1.000 dólares`, inv, '#D2D2D7', null], ['S&P 500', 'nas mesmas datas', inv * (1 + S.sp500), 'var(--accent)', S.sp500],
+              ['MF Picks', `todas as ${S.n}`, inv * (1 + S.picks), 'var(--serie-b)', S.picks]];
+  const mx = Math.max(...it.map(i => i[2]));
+  $('justa-col').innerHTML = it.map(i => `<div class="col"><div class="v">${i[4] == null ? '$' + Math.round(i[2] / 1000) + ' mil' : pct(i[4])}</div><div class="bar" style="height:${(i[2] / mx * 80).toFixed(1)}%; background:${i[3]}"></div></div>`).join('');
+  $('justa-leg').innerHTML = it.map(i => `<div>${i[0]}<small>${i[1]}</small></div>`).join('');
+  $('justa-como').innerHTML = `Simulámos 1.000&nbsp;$ em cada Pick na data de entrada, mantendo até à data de saída (nas ${S.retiradas} retiradas, vendidas no dia da saída) ou até à data de corte, comparando com o mesmo montante alocado no S&amp;P 500 (com dividendos) nas exatas mesmas datas.`;
+  $('justa-batem').textContent = `${S.batem} de ${S.n} · ${Math.round(S.batem / S.n * 100)}%`;
+  $('justa-ganho').textContent = `${S.em_ganho} de ${S.n} · ${Math.round(S.em_ganho / S.n * 100)}%`;
+  $('rod-justa').innerHTML = `${NOTA_PREMIUM}Simulação MoneyFlix com preços ajustados do Yahoo Finance, de ${dataPT(S.desde)} (primeira Pick) a ${fim}, em dólares. Não inclui custos, câmbio nem impostos. <b>Rentabilidades passadas não garantem rentabilidades futuras.</b>`;
+
+  // 72 · cada Pick num ponto
+  const W = 1664, H = 430, LO = -1, HI = 3;
+  const X = v => Math.max(0, Math.min(1, (v - LO) / (HI - LO))) * W;
+  const pts = [...Pk.pontos].sort((a, b) => a.v - b.v), cols = {};
+  let h = '<div class="eixo"></div>';
+  for (let v = -1; v <= 3; v += 0.5) h += `<div class="tick" style="left:${X(v)}px">${v === 0 ? '0%' : pct(v)}</div>`;
+  h += `<div class="linhav" style="left:${X(0)}px; border-left:2px solid var(--line)"></div>`;
+  pts.forEach(p => {
+    const x = X(p.v), k = Math.round(x / 27); cols[k] = (cols[k] || 0) + 1;
+    const y = H - 18 - (cols[k] - 1) * 28;
+    h += `<div class="ponto ${p.ativa ? '' : 'ex'}" title="${p.t}: ${pct(p.v)}" style="left:${x}px; top:${y}px; background:${p.v > p.sp ? 'var(--accent)' : '#C7C7CC'}"></div>`;
+  });
+  const piores = pts.slice(0, 3), fora = pts.filter(p => p.v > HI).reverse().slice(0, 4);
+  h += `<div class="nota-strip" style="left:0">As piores<div>${piores.map(p => `<span class="emp" style="font-size:20px; color:var(--text)">${logo(p.t)}${p.t} ${pil(p.v)}</span>`).join('')}</div></div>`;
+  if (fora.length) h += `<div class="nota-strip" style="right:0; text-align:right">Fora da escala →<div style="justify-content:flex-end">${fora.map(p => `<span class="emp" style="font-size:20px; color:var(--text)">${logo(p.t)}${p.t} ${pil(p.v)}</span>`).join('')}</div></div>`;
+  const med = pts.map(p => p.v), mediana = (med[(med.length - 1) >> 1] + med[med.length >> 1]) / 2;
+  h += `<div class="linhav" style="left:${X(mediana)}px"><span>Mediana ${pct(mediana)}</span></div>`;
+  $('strip').innerHTML = h; $('strip').style.width = W + 'px';
+  $('semtop2').textContent = `Sem ${S.sem_top2.tirados.join(' e ')}: ${pct(S.sem_top2.picks)} contra ${pct(S.sem_top2.sp500)} do índice`;
+  // Título fixo, como no JPG s72 (pedido do Diogo). Se deixar de bater certo com os dados, o construir_picks.py avisa.
+  $('naoaparece-h').textContent = 'Metade bateu o índice. Duas fizeram a diferença.';
+
+  // 73 · tipos
+  const tab = t => `<div class="lin"><span>Mediana desde a Pick</span>${pil(t.mediana)}</div>
+    <div class="lin"><span>Em ganho</span><b>${t.em_ganho} de ${t.n}</b></div>
+    <div class="lin"><span>Oscilação (volatilidade)</span><b>${pctS(t.vol)}</b></div>
+    <div class="lin"><span>Maior queda em 12 meses</span><b class="vermelho">${pct(t.queda12m)}</b></div>`;
+  $('t-cresc').innerHTML = tab(Pk.tipos.crescimento); $('t-def').innerHTML = tab(Pk.tipos.defensiva);
+  const ex = l => l.filter(t => LOGOS_OK.has(t)).slice(0, 10).map(t => logo(t, 'l')).join('');
+  $('logos-cresc').innerHTML = ex(Pk.tipos.crescimento.exemplos); $('logos-def').innerHTML = ex(Pk.tipos.defensiva.exemplos);
+  const sp = Pk.tipos.sp500;
+  $('rod-tipos').innerHTML = `Picks ativas, classificadas pela MoneyFlix. Medianas de cada grupo. Volatilidade e maior queda nos últimos 12 meses até ${fim}; S&amp;P 500 no mesmo período: volatilidade ${pctS(sp.vol)}, maior queda ${pct(sp.queda12m)}. Yahoo Finance, em dólares. <b>Conteúdo educativo.</b>`;
+}
+
+// Números em pt-PT: milhares com ponto, decimais com vírgula, espaço fixo antes de € e %
+(function () {
+  const w = document.createTreeWalker(document.getElementById('palco'), NodeFilter.SHOW_TEXT);
+  const fix = t => t
+    .replace(/(\d)[   ](\d{3})(?!\d)/g, '$1.$2')
+    .replace(/(\d)\.(\d{1,2})(?![\d.])/g, '$1,$2')
+    .replace(/(\d)[\s  ]?€/g, '$1 €')
+    .replace(/(\d)[\s  ]?%/g, '$1 %');
+  let n; while ((n = w.nextNode())) { const v = fix(n.nodeValue); if (v !== n.nodeValue) n.nodeValue = v; }
+})();
+
+// Um slide por página (o do #NN); escala para a janela (no deck, a janela é o próprio slide: 1920×1080)
+const SL = [...document.querySelectorAll('#palco > .slide')];
+function mostra() {
+  const n = location.hash.slice(1);
+  const alvo = SL.find(s => s.dataset.p === n) || SL[0];
+  SL.forEach(s => s.classList.toggle('ativo', s === alvo));
+  const k = Math.min(innerWidth / 1920, innerHeight / 1080);
+  document.getElementById('palco').style.transform = `scale(${k})`;
+}
+addEventListener('hashchange', mostra); addEventListener('resize', mostra); mostra();
+
+</script>
+</body></html>
